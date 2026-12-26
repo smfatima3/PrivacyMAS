@@ -1,0 +1,34 @@
+\section{What if every reader sees different evidence?}\label{sec:distinct}
+An accurate local model and a useful communication policy solve different problems. We separate them with two tests. In the first, we hold the policy fixed and change the reader. In the second, we fit a policy for each reader and ask how much it gains from querying several desks. The coordinator sees only the public context and randomized replies. All data are public, so this separation describes the simulated decision. The released readouts themselves are outside the guarantee.
+
+\paragraph{Changing the reader at new sites.}
+We transfer the scheduling trees, without refitting, to Boston, Atlanta, Portland and Houston. Each agent receives one private note describing two time slots, generated from local precipitation. At a given site 16 possible notes describe the pair of observations. We score each distinct note once per checkpoint, then replay the resulting mapping on 5,467 complete test pairs. A parser recovers the correct state from the controlled vocabulary. It measures the cost of using a language model on an exactly specified task.
+
+\begin{table}[ht]
+\caption{Frozen scheduling policies at $B=8$ on four new sites. Local accuracy weights notes by their observed frequency. The last column is a paired change in regret with a year-clustered 95\% interval. Negative values favor sequential querying.}
+\label{tab:transfer}
+\centering\tablefont
+\begin{tabular}{lrrrrl}
+\toprule
+Local reader & Local (\%) & Fixed & Pilot & Sequential & Sequential minus fixed\\
+\midrule
+Parser & 100.00 & .14841 & .14522 & .14208 & $-.00633\ [-.01047,-.00218]$\\
+Qwen2.5-1.5B & 64.32 & .30714 & .30191 & .30654 & $-.00060\ [-.00594,+.00474]$\\
+Qwen2.5-3B & 74.82 & .31016 & .30134 & .29837 & $-.01180\ [-.01666,-.00694]$\\
+Phi-3.5-mini & 92.01 & .19098 & .19955 & .19447 & $+.00349\ [-.00138,+.00836]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Qwen2.5-3B saves $3.80\%$ of fixed regret (Holm $p=.00031$). Phi reads more notes correctly and achieves lower absolute regret, yet its change from fixed is inconclusive. We compare these changes on the same pairs. The exploratory difference, Phi minus Qwen, is $+.01529$ $[.00973,.02086]$ and positive in 27 of 30 years. This comparison captures the entire change of reader, including its particular pattern of errors. Both models gain from interaction at $B=4$ (Figure~\ref{fig:inputs}). At $B=8$ even Phi with interaction incurs $.05239$ more regret than the parser. Better local interpretation can matter more than rearranging queries.
+
+\paragraph{Four news desks.}
+Each desk sees a different Financial PhraseBank sentence \cite{fpb}. The coordinator must decide both whether any story is negative and whether any is positive. A correct answer needs both bits. Each desk may report once, answering a negative or positive question or sending a ternary sentiment, always through RR. Four separate Codex contexts read disjoint feeds. A second prompt repeats the task on the same feeds. We estimate each reader's error model on the first 32 teams and evaluate on 128 other teams. The local reader for prompt A correctly classifies 508 of 512 held-out stories. Even with accurate reading, a single story cannot generally establish the absence of a sentiment elsewhere.
+
+At $B=8$ the fixed plan queries three desks and achieves $63.68\%$ expected accuracy. It improves on a single desk by $12.91$ percentage points $[3.75,22.07]$. The primary comparison asks whether the next choice should depend on earlier replies. Sequential accuracy is $63.18\%$, a change of $-0.50$ points $[-6.81,5.81]$. Averaging over all 24 desk assignments gives $+0.43$ points $[-0.45,1.30]$. The extra benefit of adaptation remains uncertain. Appendix~\ref{app:inputs} details the controls, prompt sensitivity and dependence within feeds.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{evidence.pdf}
+\caption{Sequential advantage with distinct local evidence. Left, fixed minus sequential regret at new sites. Right, sequential minus fixed accuracy on the same 128 teams under the assigned order and an average over all desk permutations. Both panels favor sequential querying above zero. Bars give pointwise paired 95\% intervals. Horizontal offsets separate estimates at the same budget.}
+\label{fig:inputs}
+\end{figure}

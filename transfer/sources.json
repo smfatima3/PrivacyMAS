@@ -1,0 +1,26 @@
+{
+  "data_sha256": "19b0d9d2025dd55ff716377303661030d24dd1f1514b3c9fce18584f764a666f",
+  "source": "NOAA GHCN-Daily U.S. subset, daily PRCP, tenths of a millimeter",
+  "doi": "https://doi.org/10.7289/V5D21VHZ",
+  "stations": {
+    "USW00014739": {
+      "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00014739.dly",
+      "raw_sha256": "abef5c7ca30d483a058e2a385cafae53030e4eec36d4787e44befec6fa61eef7"
+    },
+    "USW00013874": {
+      "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00013874.dly",
+      "raw_sha256": "1d560b034ae53fa368cfa66a71d79c1b0e83aecef2da8acb2b2d84897d07d619"
+    },
+    "USW00024229": {
+      "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00024229.dly",
+      "raw_sha256": "1bdb8cb2f75c758b3ee96c2a9ad419b9f5431c4cdb2a02c1083370910c19d5a2"
+    },
+    "USW00012960": {
+      "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00012960.dly",
+      "raw_sha256": "0e684453810578789741e58d1a3792a1c8e1bb0e4ee0a16009c77bda47940bc3"
+    }
+  },
+  "total": 10129,
+  "calibration": 4662,
+  "test": 5467
+}

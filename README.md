@@ -2,11 +2,21 @@
 
 **When Is Private Feedback Worth Its Cost in Multi-Agent Coordination?**
 
+Maryam Fatima · Public extension of the [accepted SEA Workshop at NeurIPS 2025 paper](https://openreview.net/forum?id=AfHTLlQvIk) · [Review the new work](REVIEW.md)
+
 [Read the paper](paper/PrivacyMAS.pdf) · [Project page](https://smfatima3.github.io/PrivacyMAS/) · [Source](paper/PrivacyMAS.tex) · [Corrections](CORRECTIONS.md) · [Download the repository](https://github.com/smfatima3/PrivacyMAS/archive/refs/heads/main.zip)
 
 A team can spend some of its privacy budget finding out which report to request. Does that information justify reducing the precision of later messages? We study a linear aggregate, a posterior estimator that can omit agents, and a sequential scheduling policy that uses private answers to decide which question to ask next.
 
-![Paired changes for scheduling and private model routing](paper/empirical.png)
+![Paired changes at four new sites and in the four-desk news task](paper/evidence.png)
+
+## What changes when each agent has its own evidence?
+
+* [Four news feeds](desks/). Each desk received a different sentence per decision. The two prompts produced 1,280 judgments on the same 640 stories. Across 128 held-out decisions at budget 8, a fixed plan scored 63.68% versus 50.77% with one desk. Sequential queries scored 63.18%. The interval for the change from fixed was −6.81 to +5.81 percentage points. The result supports combining evidence. It leaves the extra value of interaction unresolved.
+* [Four new weather stations](transfer/). Frozen schedules were evaluated on 5,467 held-out date pairs. Three local checkpoints each scored 64 distinct site notes. At budget 8, Qwen2.5-3B reduced regret from 0.31016 to 0.29837 with interaction. Phi-3.5-mini had lower regret overall but its change from 0.19098 to 0.19447 was inconclusive. Exact parsing gave 0.14208 with interaction. These are simulated decisions on public data with separate local inputs.
+* [Review guide](REVIEW.md). Recompute the certificates, inspect the response trees, and [report a specific finding](https://github.com/smfatima3/PrivacyMAS/issues/new?template=proof-review.yml). Only the original version received workshop acceptance. This extension welcomes independent scrutiny.
+
+## Main findings
 
 * **Linear decisions.** In the specified all-pairs forecast model with fresh Laplace reports, every positive pilot charge hurts optimal squared regret up to a pooled budget of 8.76661246. This number is a class-specific bound. It gives no recommendation for deploying a privacy budget.
 * **Routing.** With posterior estimation and silence, a single privately selected reporter beats every fixed allocation at a budget of 4 in a specified four-agent population.
@@ -34,7 +44,7 @@ cd paper
 tectonic PrivacyMAS.tex
 ~~~
 
-The paper uses NeurIPS 2025 preprint styling with nine main pages. A fresh TeX installation may download fonts and packages. The supplied PDF already includes the references and appendices. The project page is the static docs directory. To mirror a newly compiled PDF there, run `python publish_docs.py` from the root. No web server, external fonts, API keys or analytics are needed.
+The paper uses NeurIPS 2025 preprint styling for this extended version. A fresh TeX installation may download fonts and packages. The supplied PDF already includes the references and appendices. The project page is the static docs directory. To mirror a newly compiled PDF there, run `python publish_docs.py` from the root. No web server, external fonts, API keys or analytics are needed.
 
 ## Reproduction guide
 
@@ -42,6 +52,8 @@ The paper uses NeurIPS 2025 preprint styling with nine main pages. A fresh TeX i
 |---|---|---|
 | Linear allocation and posterior risks | [sim](sim/) and [sim/posterior](sim/posterior/) | Matched simulations, seeds, numerical optimization, integration and grid bounds |
 | Theory verification | [referee](referee/) | Symbolic identities, independent numerical calculations, exact rational certificates and a second implementation of the scheduling proof |
+| Private news feeds | [desks](desks/) | Source IDs, response files, controls, decisions, paired tests and all 24 desk permutations |
+| Geographic transfer | [transfer](transfer/) | 192 local readouts, 72 frozen trees, 30 annual clusters and reader comparisons |
 | Real station scheduling | [scheduling](scheduling/) | Paired observations, transcript trees, budgets, annual results and robustness tests |
 | Monitoring | [field](field/) | Discretized sufficient counts, validation-selected policies and monthly estimates |
 | Model prediction replay | [panel](panel/) | Four published response sets aligned by case, fixed subsets, fitted Bayes control and paired intervals |

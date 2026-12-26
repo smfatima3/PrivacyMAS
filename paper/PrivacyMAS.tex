@@ -4,7 +4,7 @@
 \usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,xcolor,microtype}
 \definecolor{ink}{HTML}{163D5B}
 \usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={PrivacyMAS: When Is Private Feedback Worth Its Cost in Multi-Agent Coordination?},pdfauthor={Anonymous authors}}
+\hypersetup{pdftitle={PrivacyMAS: When Is Private Feedback Worth Its Cost in Multi-Agent Coordination?},pdfauthor={Maryam Fatima}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{prop}{Proposition}
 \newtheorem{cor}{Corollary}
@@ -20,12 +20,14 @@
 \newcommand{\tablefont}{\small\renewcommand{\arraystretch}{1.09}}
 \setlength{\emergencystretch}{1em}
 \title{PrivacyMAS: When Is Private Feedback Worth\\ Its Cost in Multi-Agent Coordination?}
-\author{Anonymous authors}
+\author{Maryam Fatima\\
+\small Public research extension of the \href{https://openreview.net/forum?id=AfHTLlQvIk}{SEA Workshop at NeurIPS 2025 paper}\\
+\small \href{https://smfatima3.github.io/PrivacyMAS/}{Project page}\quad$\cdot$\quad\href{https://github.com/smfatima3/PrivacyMAS}{Code and data}\quad$\cdot$\quad\href{https://github.com/smfatima3/PrivacyMAS/blob/main/REVIEW.md}{Open review guide}}
 \begin{document}
 \raggedbottom
 \maketitle
 \begin{abstract}
-When a team pays for an early signal, it has less privacy budget left for subsequent reports. We derive the exact break-even condition for linear decisions from independent Laplace reports. Under all-pairs private feedback, every positive pilot cost strictly increases optimal quadratic regret for pooled budgets up to $8.7666$ in this class. Changing the decision rule reverses the conclusion. At budget $4$, a posterior policy that privately selects one reporter beats every fixed allocation in a four-agent model, as certified by rational bounds. We also prove a strict advantage for sequential scheduling over all continuous fixed splits in a finite query menu. On 5,461 held-out two-day scheduling cases built from four weather stations, conditioning queries on earlier reports reduces regret by $10.53\%$ at budget $8$. On 12,161 air-monitoring cases, two fixed reports outperform paid forecasts. A replay of four language models on 9,344 held-out questions shows how an apparent routing gain disappears against a stronger fixed decoder.
+When a team pays for an early signal, it has less privacy budget left for subsequent reports. We derive the exact break-even condition for linear decisions from independent Laplace reports. Under all-pairs private feedback, every positive pilot cost strictly increases optimal quadratic regret for pooled budgets up to $8.7666$ in this class. Changing the decision rule reverses the conclusion. At budget $4$, a posterior policy that privately selects one reporter beats every fixed allocation in a four-agent model, as certified by rational bounds. We also prove a strict advantage for sequential scheduling over all continuous fixed splits in a finite query menu. On 5,461 held-out two-day scheduling cases built from four weather stations, conditioning queries on earlier reports reduces regret by $10.53\%$ at budget $8$. On 5,467 pairs at four new sites, the same policies reduce regret with Qwen2.5-3B as a local reader, while the contrast with Phi-3.5-mini is inconclusive. In a separate task with four distinct news stories per decision, a fixed team improves on a single desk by 12.91 percentage points. Sequential queries show no clear additional gain. These results distinguish the value of pooling evidence from the value of adapting to it.
 \end{abstract}
 
 \section{Introduction}
@@ -73,7 +75,7 @@ This is a per-case, one-decision budget. Repeated access to the same case requir
 
 \section{The value of a private forecast}\label{sec:theory}
 Write $A_i=2w_i(J)^2\Delta_i^2$, $\mu_i=\E A_i$, $m_i(H)=\E[A_i\mid H]$ and
-$F(u)=(\sum_i u_i^{1/3})^3$. The following result also holds for integrable positive coefficients determined before the choice of shares. They may depend on $H$, and fresh noise must be independent of them. For Theorem~\ref{th:two} we additionally require $A\perp H\mid G$. The optimality claim concerns Eq.~\eqref{eq:noise} with a fixed linear decision rule.
+$F(u)=(\sum_i u_i^{1/3})^3$. The following result also holds for integrable positive coefficients determined before the choice of shares. The marginal law of $A$ must be the same for the fixed and adaptive comparisons. Its joint law with $H$ may vary with the pilot, and fresh noise must be independent of both. For Theorem~\ref{th:two} we additionally require $A\perp H\mid G$. The optimality claim concerns Eq.~\eqref{eq:noise} with a fixed linear decision rule.
 
 \begin{theorem}[Optimal shares and break-even condition]\label{th:one}
 For a given pilot channel and cost, the unique optimal reporting shares and minimum expected regret are
@@ -139,4 +141,5 @@ This bound assumes that the pilot only sets shares, that reports use fresh Lapla
 \input{textpilot}
 \input{large}
 \input{fresh}
+\input{evidence_details}
 \end{document}

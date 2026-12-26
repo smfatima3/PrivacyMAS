@@ -1,0 +1,44 @@
+\section{Distinct evidence, inference and controls}\label{app:inputs}
+\paragraph{Station transfer.}
+We keep the source policies, including each terminal action. We bind site indices in order to GHCN-Daily stations USW00014739, USW00013874, USW00024229 and USW00012960. We form pairs as in Appendix~\ref{app:schedule} and leave 4,662 pre-1995 transfer pairs unused. Dates can overlap the source study. Intervals condition on the frozen trees, these four sites and the observed reader mappings. They exclude uncertainty across prompts, checkpoints and geographies.
+
+Amounts in tenths of a millimeter map to $0$, $1$--$9$, $10$--$39$ or $\ge40$. Each site has two phrases for open and two for blocked. An Atlanta note might read \emph{Tuesday: light drizzle, available. Wednesday: too wet to operate.} The day names label consecutive slots regardless of the calendar. Portland lists Wednesday first. Each prompt gives a public answer key, four demonstrations and one site's note. Outputs A through D encode the block bits $00,01,10,11$. Either one-bit answer follows from this code. The parser knows the vocabulary and serves as a clean-input control.
+
+We ran Q4\_K\_M versions of Qwen2.5-1.5B, Qwen2.5-3B and Phi-3.5-mini \cite{larger,newreaders} using llama.cpp b8100 on CPU. Each run takes the argmax of first-token probabilities normalized over the four letters with identical $+50$ logit biases. Prompts have separate contexts on a common inference server with prefix reuse. All 64 site--note combinations occurred in testing. The three checkpoints correctly decoded $38,39,51$ of those 64 types and $14{,}065,16{,}361,20{,}121$ of their 21,868 occurrences, respectively. The latter counts reuse the same mappings. In Houston, the 1.5B reader achieved only $942/5{,}467$ correct. Episodes with wrong local readouts are scored against the original observations.
+
+We pair casewise expected regret before computing the year-cluster interval from Appendix~\ref{app:schedule}. Holm adjustment covers two larger checkpoints by six budgets. At $B=4$ the changes are $-.00501$ for Qwen2.5-3B and $-.00861$ for Phi (adjusted $p=.00993$ and $.000012$). At $B=8$, sequential querying uses on average $6.58$ and $6.73$ privacy units respectively, with a cap of eight. The direct comparison between their changes and three comparisons to the parser are exploratory, with a separate Holm family of 24. For the between-reader comparison at $B=8$ the adjusted $p$ is $.000095$. We assume independent years.
+
+\paragraph{News sampling.}
+After exact deduplication we keep the first occurrence of each of 2,259 all-agree stories and exclude the 192 IDs previously scored in the finance experiments. We shuffle with Python seed 4309127 and allocate the first 640 round-robin to four feeds. A new word unigram and bigram TF--IDF logistic regression uses the remaining 1,427 stories, with minimum document frequency two, sublinear counts and $C=4$. The synthetic teams combine unrelated stories. There is no claim about a financial decision in practice.
+
+\paragraph{Context boundaries.}
+Each of eight fresh Codex contexts received instructions to read a single assigned feed without reference labels or other feeds. Each feed contained all 160 items for one desk. Prompt A asks about investor sentiment. Prompt B describes adverse, beneficial and directionless items explicitly. The two sets of four readers probe the same model family and examples. Shared machine permissions, batching, unknown pretraining overlap and an unpinned service version limit interpretation. One item might influence another in its feed. Exact analysis replay starts with the archived letters. Repeating inference may change them.
+
+\paragraph{Calibrated policy.}
+Let $t_i,x_i\in\{0,1,2\}$ be the true and read sentiments in neutral, negative, positive order. Let $g(t)=2\ind\{\exists i:t_i=1\}+\ind\{\exists i:t_i=2\}$. Estimate pooled truth probabilities $\hat p$ and each row of the confusion matrix $\hat Q$ using 128 calibration stories with $1/2$ added to each count. The fitted joint mass on a reader vector and a team answer is
+\[
+ M(x,a)=\sum_{t:g(t)=a}\prod_{i=1}^4 \hat p(t_i)\hat Q(x_i\mid t_i).
+\]
+This product approximation makes the four desks exchangeable for calibration. At path $h$, multiply each row by the likelihood $P(h\mid x)$ and take the column with maximum total mass to decide. For a further query, sum the optimal unnormalized masses over its possible replies. Compare this sum with stopping, maximizing over unasked desks, query types and integer costs in eighths of $B$. For fixed designs enumerate complete plans and optimize the decoder separately for each reply vector. Extra RR precision can be discarded, so it suffices to enumerate full-budget fixed plans. Each test score marginalizes all replies conditional on the actual reader vector. The perfect-input control supplies the local truths, retaining the same smoothed fit.
+
+\begin{table}[ht]
+\centering\tablefont
+\caption{Four-desk controls at $B=8$. Values are percentages. Raw uses all four unperturbed readouts directly. Fixed 16 uses a finer spending grid. Each row uses the same test teams.}
+\label{tab:desks}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Reader & Raw & Silent & Single & Equal & Fixed & Fixed 16 & Sequential\\
+\midrule
+Prompt A & 97.66 & 48.44 & 50.77 & 59.60 & 63.68 & 64.94 & 63.18\\
+Prompt B & 98.44 & 48.44 & 50.77 & 59.86 & 64.16 & 65.42 & 63.66\\
+TF--IDF & 71.09 & 48.44 & 49.99 & 47.76 & 51.93 & 51.93 & 55.74\\
+True local labels & 100.00 & 48.44 & 51.55 & 60.58 & 65.29 & 66.53 & 63.76\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Inference and controls.}
+The primary comparison was recorded internally before inspecting predictions, without public preregistration. Pointwise paired $t_{127}$ intervals treat teams as independent conditional on predictions and policies. They omit calibration uncertainty and possible within-feed effects. A separate Holm adjustment covers both prompts and six budgets. For prompt A at $B=8$, unadjusted $p=.876$ and adjusted $p=1$. At $B=12,16$ the assigned-order gains are under $0.6$ points, at weaker privacy. At budgets 1 and 2 each policy uses one desk. Ties in the fitted objective can pick different desks. Averaging each team's score over all 24 permutations eliminates both apparent low-budget improvements. We keep 128 paired units throughout.
+
+\paragraph{What can be reproduced.}
+The two studies release model decisions, prompt construction, data provenance, fitted transcripts, paired estimates and independently written checkers. The mathematical guarantee covers the randomized public transcript of a single decision under arbitrary changes to that case. It excludes the raw research files, the model host, training data and separate decisions on overlapping records. Reusing a batched reader on sensitive records would require accounting for all affected releases.

@@ -1,0 +1,38 @@
+name: Review a proof or result
+description: Share a derivation, counterexample, replication or question about PrivacyMAS.
+title: "[Review] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feedback on a single claim is welcome. See the [paper](https://github.com/smfatima3/PrivacyMAS/blob/main/paper/PrivacyMAS.pdf) and [review guide](https://github.com/smfatima3/PrivacyMAS/blob/main/REVIEW.md). Issues are public. Use public data or synthetic examples.
+  - type: input
+    id: claim
+    attributes:
+      label: Which claim did you check?
+      description: Give a theorem, equation, table, file or source label.
+      placeholder: "Theorem 3, sequential upper bound in paper/scheduling.tex"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version checked
+      description: Include a commit, archive hash or PDF hash if available.
+  - type: textarea
+    id: finding
+    attributes:
+      label: What did you find?
+      description: Describe the key reasoning, calculation, counterexample or question. Identify assumptions that affect your conclusion.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How can someone check your finding?
+      description: Include a derivation, commands, data split, software versions or a small example where useful. Mention any changes to the supplied code.
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested clarification or correction
+      description: If useful, give a revised statement, proof step or additional test.

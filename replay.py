@@ -4,11 +4,14 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 VERIFY=['check.py','audit/aggregate.py','referee/identities.py','referee/verify_exact.py',
         'referee/validate.py','referee/continuous.py','referee/crosscheck.py',
-        'scheduling/check.py','field/verify.py','panel/verify.py']
+        'scheduling/check.py','field/verify.py','panel/verify.py',
+        'referee/witness.py','desks/verify.py','transfer/verify.py','transfer/sensitivity.py --check']
 REPLAY=['sim/simulate.py','sim/verify.py','sim/posterior/posterior.py',
         'sim/posterior/simulate_posterior.py','diagnostics/test.py','diagnostics/rounds.py',
         'text/analyze.py 64','text/diagnose.py','llm/analyze.py','panel/evaluate.py',
-        'panel/bayes.py','scheduling/run.py','field/evaluate.py','figures.py','empirical.py']
+        'panel/bayes.py','scheduling/run.py','field/evaluate.py',
+        'desks/collect.py desks/responses','desks/evaluate.py','transfer/evaluate.py',
+        'transfer/sensitivity.py','evidence_plot.py','figures.py','empirical.py']
 if __name__=='__main__':
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--regenerate',action='store_true')

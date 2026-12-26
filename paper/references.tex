@@ -1,3 +1,9 @@
+\section*{Research transparency}
+\paragraph{Scope of the revision.}
+Only the original version was accepted at the workshop. This extension has not undergone external review. The earlier workshop paper \cite{sea} proposed a learned controller and reported utilities at nominal privacy levels. This study changes the research question, estimator, accounting, theory, datasets and evaluation. Earlier utilities, attack scores and runtime claims are excluded from the new evidence. Appendix~\ref{app:audit} explains why. The results here do not validate a previously trained controller.
+
+\paragraph{Research assistance.}
+OpenAI Codex and its subagents assisted with the archival audit, mathematical derivations, experimental design, code generation, execution, numerical checks and drafting. Separate Codex agents wrote independent checkers for several certificates and empirical results. Eight more contexts produced the news classifications. These checks provide computational corroboration. Human review of the proof and the experimental record remains necessary. We distinguish local inference from reused predictions throughout.
 \clearpage
 \begingroup\small\raggedright
 \begin{thebibliography}{13}
@@ -41,17 +47,14 @@ Model card, tokenizer and checkpoint, revision \texttt{7ae55760}.
 \bibitem{multi} P. Kairouz, S. Oh and P. Viswanath. \href{https://papers.neurips.cc/paper/6004-secure-multi-party-differential-privacy.pdf}{Secure Multi-party Differential Privacy}. NeurIPS, 2015.
 \bibitem{calbench} C. Zou et al. \href{https://arxiv.org/abs/2605.09823}{CalBench: Evaluating Coordination-Privacy Trade-offs in Multi-Agent LLMs}. arXiv:2605.09823, 2026.
 \bibitem{pac} M. Park et al. \href{https://aclanthology.org/2026.findings-acl.1552/}{PAC-Bench: Evaluating Multi-Agent Collaboration under Privacy Constraints}. Findings of ACL, 2026.
-\bibitem{ghcn} M. J. Menne et al. \href{https://doi.org/10.7289/V5D21VHZ}{Global Historical Climatology Network -- Daily, Version 3}. NOAA NCEI. Daily precipitation for four U.S. stations, 1960--2024.
+\bibitem{ghcn} M. J. Menne et al. \href{https://doi.org/10.7289/V5D21VHZ}{Global Historical Climatology Network -- Daily, Version 3}. NOAA NCEI. Daily precipitation for eight U.S. stations, 1960--2024.
 \bibitem{air} S. Chen. \href{https://doi.org/10.24432/C5RK5G}{Beijing Multi-Site Air Quality}. UCI Machine Learning Repository, 2017.
 \bibitem{prox} W. Xuan et al. \href{https://arxiv.org/abs/2503.10497}{MMLU-ProX: A Multilingual Benchmark for Advanced Large Language Model Evaluation}. arXiv:2503.10497, 2025.
 \bibitem{pred} gililior. \href{https://huggingface.co/datasets/gililior/mmlu-prox-eval-predictions/tree/7ed529332cc75dfa3700ee35cbfb802d54f779a3}{MMLU-ProX evaluation predictions}. Hugging Face Datasets, revision \texttt{7ed52933}. Filtered English responses, four checkpoints.
 \bibitem{larger} Qwen Team. \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF}{Qwen2.5-1.5B-Instruct-GGUF}. Hugging Face. \href{https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct}{SmolLM2-1.7B-Instruct}, \href{https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF}{GGUF conversion by bartowski}.
+\bibitem{newreaders} Qwen Team. \href{https://huggingface.co/Qwen/Qwen2.5-3B-Instruct}{Qwen2.5-3B-Instruct}.
+Microsoft. \href{https://huggingface.co/microsoft/Phi-3.5-mini-instruct}{Phi-3.5-mini-instruct}.
+Q4\_K\_M conversions by bartowski, \href{https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF}{Qwen} and \href{https://huggingface.co/bartowski/Phi-3.5-mini-instruct-GGUF}{Phi}.
 \end{thebibliography}
 \endgroup
-\section*{Research transparency}
-\paragraph{Scope of the revision.}
-The earlier workshop paper \cite{sea} proposed a learned controller and reported utilities at nominal privacy levels. This study changes the research question, estimator, accounting, theory, datasets and evaluation. Earlier utilities, attack scores and runtime claims are excluded from the new evidence. Appendix~\ref{app:audit} explains why. The results here do not validate a previously trained controller.
-
-\paragraph{Research assistance.}
-OpenAI Codex and its subagents assisted with the archival audit, mathematical derivations, experimental design, code generation, execution, numerical checks and drafting. A separate Codex agent developed verification scripts without importing the experiment code. These checks provide computational corroboration. Human review of the proof and the experimental record remains necessary. We distinguish local inference from reused predictions throughout.
 \clearpage

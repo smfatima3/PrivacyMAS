@@ -30,6 +30,18 @@ Here $P(y)$ is the product of the local response probabilities. The local state 
 \paragraph{Feasible sequential upper bound.}
 At integer charge $t=1,\ldots,8$ use odds $P(t)$ rounded down to a multiple of $10^{-7}$, so the actual charge is at most $t$. Apply the recursion above with unit expenditures. Independence allows a smaller state consisting of $b$, the number of remaining sites, and the two sums of posterior block probabilities for queried sites. At a leaf add $1/4$ per remaining site to each sum and take the minimum expected cost over actions. At an internal node average each continuation with the exact probability of its response. Subtracting $C_0$ gives regret below $0.17117$ by rational arithmetic. If exact integer-cost RR is required, the coordinator can garble each reply locally before taking the next step. A separate floating-point calculation (\texttt{crosscheck.py}) integrates over the full joint state without the sufficient-statistic reduction and recovers $0.17853710$ for the padded grid with exact exponential odds and $0.17116014$ for sequential integer charges. The inequalities use the rational certificate. This proves strict separation within the specified menu. It leaves open comparisons with other local channels and unrestricted central mechanisms.
 
+\paragraph{A directly checkable upper witness.}
+As a separate check, the number of relaxed designs with $h$ active sites is the coefficient of $u^h x^{31+h}$ in $\prod_{n=1}^{35}(1-ux^n)^{-3}$, since a cost can occur with any multiplicity for each of three questions. For the upper bound a reader can bypass the optimization. Let $A_t,B_t,C_t$ ask the next site about the first day, second day or both. List children in ascending report order, with 0 meaning clear. Leaves $0,1,2$ select the first day, second day or deferral. Use this tree:
+\[
+\begin{aligned}
+ T_0 &= C_3(A_2(0,1),A_2(0,2),B_2(1,2),A_1(A_1(0,2),2)),\\
+ T_1 &= A_1(A_4(0,2),A_2(A_2(0,2),2)),\\
+ T_2 &= B_2(B_3(1,2),2),\qquad T_3=A_2(A_1(A_2(0,2),2),2),\\
+ T &= C_3(T_0,T_1,T_2,T_3).
+\end{aligned}
+\]
+For $t=1,2,3,4$ use odds $2.718,7.389,20.085,54.598$, each below $\sum_{j=0}^{20}t^j/j!$. Every path costs at most eight. For each of 256 states, multiply the probability of every leaf by its regret and sum. Averaging under the product weights above gives $0.1711627054$ to ten decimals by exact fraction arithmetic (\texttt{referee/witness.py}).
+
 \paragraph{Controls and uncertainty.}
 In the observed study we average casewise expected regret with paired changes $d_i$. For $G=30$ test years and $n$ cases, the estimated variance is $G\sum_g(\sum_{i\in g}(d_i-\bar d))^2/((G-1)n^2)$. Pointwise intervals use $t_{29}$ quantiles. Holm correction covers the batch and sequential contrasts at each of six budgets. Inter-year dependence and uncertainty in fitting are outside these intervals. Both alternatives match fixed at the two lowest budgets. At $B=8$, interaction uses $2.17$ queries and $3.64$ reply bits on average, versus $2.25$ and $4.50$ for fixed. These counts exclude coordinator messages. Mean spending is $6.92$ versus $8$. The probability of committing to a clear day increases from $29.98\%$ to $30.33\%$.
 

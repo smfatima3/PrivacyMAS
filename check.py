@@ -85,3 +85,13 @@ for ds,counts in [('fpb',[89,117,91,56,95,93]),('pqa',[66,67,25,68,37,25])]:
  for m,n in zip(['prior','tfidf','qwen','smol','mean','min_entropy'],counts):
   assert int(row('llm/accuracy.csv',dataset=ds,method=m)['correct'])==n
 print('Verified scheduling, monitoring, replay panel, disjoint examples and 512 direct inference outputs.')
+
+for method,acc in [('fixed',.63680355),('single',.50770770),('sequential',.63180122),('fixed16',.64941384)]:
+ close(row('desks/results.csv',reader='a',B=8,method=method)['accuracy'],acc)
+close(row('desks/permutations.csv',reader='a',B=8,method='sequential')['diff'],.00427063)
+for model,risk,corr in [('small',.30654046,14065),('qwen',.29836594,16361),('phi',.19447193,20121)]:
+ assert len(read('transfer/'+model+'.csv'))==64
+ assert sum(int(r['correct']) for r in read('transfer/readers.csv') if r['model']==model)==corr
+ close(row('transfer/results.csv',model=model,B=8,method='interactive')['regret'],risk)
+close(row('transfer/sensitivity.csv',model='phi',reference='qwen',B=8)['diff'],.01529105)
+print('Verified private-input reader totals and headline comparisons.')

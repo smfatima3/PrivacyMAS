@@ -13,7 +13,7 @@
 <nav><a href="#experiment">Results</a><a href="#proofs">Theory</a><a href="https://github.com/smfatima3/PrivacyMAS">GitHub ↗</a></nav></header>
 <main id="top">
 <section class="wrap hero"><div>
-<div class="kicker">Multi-agent systems &nbsp; / &nbsp; Research preprint</div>
+<div class="kicker">Maryam Fatima &nbsp; / &nbsp; Extended preprint</div>
 <h1>When is private feedback <em>worth its cost?</em></h1>
 <p class="lead">Each reply can help a team decide what to ask next. It also leaves less privacy budget for the answer. We study when that trade pays off.</p>
 <div class="buttons"><a class="primary" href="PrivacyMAS.pdf">Read the paper ↗</a><a class="secondary" href="https://github.com/smfatima3/PrivacyMAS/archive/refs/heads/main.zip">Download artifacts ↓</a></div></div>
@@ -34,25 +34,47 @@
 <section class="band" id="experiment"><div class="wrap">
 <div class="kicker">01 &nbsp; / &nbsp; Interactive results</div>
 <h2>One job, two days, four sites</h2>
-<p>Each site knows whether a day is blocked. The team must choose a day or defer. We used measured precipitation to model availability on 5,461 held-out pairs of dates from 1995 to 2024.</p>
+<p>Each site privately observes two days of local conditions. The team chooses a day or defers. Switch from the original sites to four new ones to see how the same policies respond to errors in local readings.</p>
+<div class="controls"><label for="reader"><strong>Sites and reader</strong></label><select id="reader">
+<option value="source">Original sites · exact inputs</option>
+<option value="parser">New sites · exact parser</option>
+<option value="small">New sites · Qwen2.5-1.5B</option>
+<option value="qwen">New sites · Qwen2.5-3B</option>
+<option value="phi">New sites · Phi-3.5-mini</option>
+</select></div>
+<p id="coverage" class="caption">5,461 held-out pairs from 1995 to 2024.</p>
 <div class="controls"><strong>Privacy budget</strong><div id="budgets" role="group" aria-label="Choose a tested privacy budget"></div></div>
 <div class="vis">
 <div id="bars" aria-label="Expected regret by policy"></div>
 <div class="effect" aria-live="polite"><b id="change">10.53%</b><strong id="summary">lower regret with sequential queries</strong><p id="interval"></p></div></div>
-<noscript>At budget 8, fixed regret is 0.12937 and sequential regret is 0.11575. See Table 3 in the paper for all six budgets.</noscript>
+<noscript>At budget 8, fixed regret is 0.12937 and sequential regret is 0.11575. See the scheduling results in the paper for all six budgets.</noscript>
 <p class="caption">Lower regret is better. The fixed policy chooses questions and budget shares in advance. A pilot can change the next batch. Sequential queries can adapt after every reply. Higher budgets offer weaker privacy.</p>
-<a href="https://github.com/smfatima3/PrivacyMAS/tree/main/scheduling">Explore the schedules and transcripts ↗</a>
+<a href="https://github.com/smfatima3/PrivacyMAS/tree/main/scheduling">Original schedules ↗</a> &nbsp; <a href="https://github.com/smfatima3/PrivacyMAS/tree/main/transfer">New sites and reader scores ↗</a>
 </div></section>
-<section id="proofs" class="wrap section">
-<div class="kicker">02 &nbsp; / &nbsp; Theoretical results</div><h2>What can the first message buy?</h2>
+<section class="wrap section" id="news">
+<div class="kicker">02 &nbsp; / &nbsp; Distinct private evidence</div>
+<h2>What can four desks learn together?</h2>
+<div class="cols"><div><p>Four agents each read a different financial news story. The team has to tell whether any story is negative and whether any is positive. We held out 128 teams, then averaged over every possible randomized reply.</p>
+<p>At budget 8 the fixed plan queried three desks. It gained <strong>12.91 percentage points</strong> over a single desk. Choosing the next question after each reply changed accuracy by −0.50 points, with a paired 95% interval from −6.81 to +5.81.</p></div>
+<div><table><caption>Joint accuracy · first prompt · budget 8</caption>
+<thead><tr><th scope="col">Policy</th><th scope="col">Expected accuracy</th></tr></thead>
+<tbody id="newsrows"><tr><th scope="row">No query</th><td>48.44%</td></tr><tr><th scope="row">Single desk</th><td>50.77%</td></tr><tr><th scope="row">Equal shares</th><td>59.60%</td></tr><tr><th scope="row">Fixed</th><td>63.68%</td></tr><tr><th scope="row">Sequential</th><td>63.18%</td></tr><tr><th scope="row">Fixed · finer grid</th><td>64.94%</td></tr></tbody></table>
+<p class="caption">With all 24 desk orderings averaged, the sequential change was +0.43 points. Its interval still includes zero. The evidence supports pooling stories. An additional benefit from adapting queries remains uncertain.</p></div></div>
+<a href="https://github.com/smfatima3/PrivacyMAS/tree/main/desks">Read the prompts and replay decisions ↗</a></section>
+<section id="proofs" class="wrap section more">
+<div class="kicker">03 &nbsp; / &nbsp; Theoretical results</div><h2>What can the first message buy?</h2>
 <article><span>01</span><h3>Precision</h3><p>For linear aggregation, optimal shares scale with the cube root of each conditional noise coefficient. In the all-pairs forecast model, every paid pilot increases regret for budgets up to 8.7666.</p></article>
 <article><span>02</span><h3>Selection</h3><p>With posterior decisions and silent agents, a single privately selected report beats every fixed allocation at budget 4 in a four-agent model.</p></article>
 <article><span>03</span><h3>Interaction</h3><p>In an independent-site population at budget 8, a sequential schedule achieves regret below 0.17117. Every fixed split in the specified query menu exceeds 0.17853, even with continuous shares.</p></article>
 <a href="https://github.com/smfatima3/PrivacyMAS/tree/main/referee">Inspect the independent calculations ↗</a>
 </section>
-<section class="wrap section more"><div class="kicker">03 &nbsp; / &nbsp; Evidence and limits</div><h2>Where feedback falls short</h2>
+<section class="wrap section more"><div class="kicker">04 &nbsp; / &nbsp; Evidence and limits</div><h2>Where feedback falls short</h2>
 <div class="cols"><div><h3>Air monitoring</h3><p>On 12,161 held-out cases from twelve Beijing stations, two fixed reports beat a paid forecast. The forecast increased mean squared error by 0.00376 at budget 8.</p><a href="https://github.com/smfatima3/PrivacyMAS/tree/main/field">Monitoring data ↗</a></div>
-<div><h3>Language models</h3><p>We ran 512 local classifications and separately replayed four published models on 9,344 held-out questions. At budget 12, routing beat fixed voting but trailed a fitted fixed decoder by 1.82 points.</p><a href="https://github.com/smfatima3/PrivacyMAS/tree/main/llm">Local inference ↗</a> &nbsp; <a href="https://github.com/smfatima3/PrivacyMAS/tree/main/panel">Replay ↗</a></div></div></section>
+<div><h3>Language models</h3><p>In a separate shared-input study we ran 512 local classifications and separately replayed four published models on 9,344 held-out questions. At budget 12, routing beat fixed voting but trailed a fitted fixed decoder by 1.82 points.</p><a href="https://github.com/smfatima3/PrivacyMAS/tree/main/llm">Local inference ↗</a> &nbsp; <a href="https://github.com/smfatima3/PrivacyMAS/tree/main/panel">Replay ↗</a></div></div></section>
+<section class="band"><div class="wrap"><div class="kicker">05 &nbsp; / &nbsp; Community review</div>
+<h2>Check a proof or reproduce a result</h2>
+<p>Only the original SEA workshop paper received peer review. This public extension includes a short rational calculation for the scheduling theorem, independent checkers, and the limitations of the language experiments. We welcome specific corrections and replications.</p>
+<div class="buttons"><a class="primary" href="https://github.com/smfatima3/PrivacyMAS/blob/main/REVIEW.md">Open review guide ↗</a><a class="secondary" href="https://github.com/smfatima3/PrivacyMAS/issues/new?template=proof-review.yml">Report a finding ↗</a></div></div></section>
 </main>
-<footer><div class="wrap"><strong>PrivacyMAS</strong><p>This preprint revisits the <a href="https://openreview.net/forum?id=AfHTLlQvIk">SEA 2025 workshop paper</a>. The new experiments use public observations and modeled privacy boundaries. The original claims and their limitations are documented in the <a href="https://github.com/smfatima3/PrivacyMAS/blob/main/CORRECTIONS.md">evidence review</a>.</p></div></footer>
+<footer><div class="wrap"><strong>PrivacyMAS</strong><p>This preprint revisits the <a href="https://openreview.net/forum?id=AfHTLlQvIk">SEA Workshop at NeurIPS 2025 paper</a>. The new experiments use public observations and modeled privacy boundaries. The original claims and their limitations are documented in the <a href="https://github.com/smfatima3/PrivacyMAS/blob/main/CORRECTIONS.md">evidence review</a>.</p></div></footer>
 </body></html>
