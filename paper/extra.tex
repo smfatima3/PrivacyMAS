@@ -1,0 +1,18 @@
+\begin{table}[ht]
+\caption{Selection diagnostic for $c=B/4$. Values are percentages. The second and third columns use raw fragment labels. The remaining columns include both randomized responses for a selector with access to the answer.}
+\centering\tablefont
+\begin{tabular}{lrrrrr}
+\toprule
+ & Average reader & Any correct & $B=1.5$ & $B=4$ & $B=8$\\
+\midrule
+PubMedQA & 61.98 & 66.67 & 45.26 & 59.31 & 64.63\\
+PhraseBank & 39.06 & 77.08 & 37.27 & 48.16 & 62.23\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Model and task constraints.}
+The readers have no tools, persistent memory or dialogue. Token boundaries may divide a sentence, and an evidence-free prediction may reflect a label prior. The selector has more access than an observer of the public transcript. A deployment without a trusted selector would need a different way to collect confidence and disagreement. Using all four readers for a private selection also incurs the cost of four model evaluations even if only one reader reports.
+
+\paragraph{Data and artifacts.}
+The experimental package identifies the PubMedQA labeled JSON and the Financial PhraseBank archive by content hash. The PhraseBank data carry the Creative Commons Attribution--NonCommercial--ShareAlike 3.0 license. The Qwen model card lists Apache 2.0. Reproduction scripts retrieve these resources separately. We provide numeric outputs for the sampled public cases, no patient records, no trading histories and no model weights. No claim is made about model-training privacy or the absence of benchmark contamination.

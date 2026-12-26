@@ -1,0 +1,17 @@
+\subsection{How much can a better selector recover?}
+A poor result for entropy routing has two possible causes. The selector may be choosing the wrong reader, or the private channel may erase even a correct choice. A ceiling on the second effect can be calculated directly from the readers' predictions.
+
+\begin{prop}[Accuracy of a private choice followed by a private vote]\label{prop:choice}
+Let $\bar a$ be the average correctness of the $k$ readers before privacy noise and $a_g$ the correctness of the reader nominated by a selector before perturbation. Use randomized response on the selected index and then on the $d$-class label of the reader named by the noisy index. Take that randomized label as the prediction. Write $\lambda_j(x)=(\exp(x)-1)/(\exp(x)+j-1)$. The exact expected accuracy is
+\begin{equation}
+ A_g=\frac1d+\lambda_d(B-c)
+ \left[\bar a-\frac1d+\lambda_k(c)(a_g-\bar a)\right].
+ \label{eq:ceiling}
+\end{equation}
+Replacing $a_g$ by the fraction of cases with at least one correct reader gives the largest accuracy attainable through this channel even if the selector knows every answer.
+\end{prop}
+\begin{proof}
+A $j$-ary randomized response copies the input with probability $\lambda_j(x)$ and otherwise draws uniformly from all $j$ categories. The expected correctness after index selection is therefore $\bar a+\lambda_k(c)(a_g-\bar a)$. Applying the second mixture gives Eq.~\eqref{eq:ceiling}. The expression is nondecreasing in $a_g$, which is at most the fraction of cases with a correct reader. A label-aware evaluator can select a correct reader whenever one exists, attaining the bound.
+\end{proof}
+
+The ceiling is an evaluation diagnostic. The true label is never available to the deployed selector. At $B=1.5$ with $c=B/4$, even this ceiling falls below the selected fixed policy on both test samples. At $B=4$, at least one reader answers correctly on $32/48$ PubMedQA cases, but the channel would require a raw selector accuracy above $80.61\%$ to beat fixed. On PhraseBank the corresponding requirement is $50.39\%$, and maximum disagreement selects correctly on $24/48$ cases. Thus the two datasets differ in the headroom available to a better selector. These inequalities describe the observed sample and this channel only. They do not limit policies with other message alphabets, cost splits or aggregation rules.

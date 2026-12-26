@@ -1,0 +1,26 @@
+\section{Larger local readers on disjoint examples}\label{app:fresh}
+We used the next 128 examples in each seeded order after the pilot, with no overlap in identifiers. The first example of each class in the original 64 provided demonstrations. For the biomedical task we supplied the question and the last 48 whitespace-delimited words of the abstract evidence. The finance task used the complete sentence. Both local readers ran with Q4\_K\_M weights in llama.cpp b8100. We took the most probable of A, B and C at the first assistant position, adding an equal logit offset to retain the three tokens and normalizing over those tokens only. The released script specifies the exact prompts and stores prompt hashes. A supervised control fits logistic regression on word unigrams and bigrams from the remaining 2,067 finance and 808 biomedical examples, excluding evaluation texts. The majority classifier uses the first 64 labels. These are comparisons of entire readouts. The changed prompts, examples and context lengths preclude attributing any change from the pilot to model size alone.
+
+\begin{table}[ht]
+\caption{Fresh local inference on 128 held-out examples per task. Accuracy is a percentage before randomization. Macro F1 weights the three classes equally. Mean and entropy use both probability vectors internally.}
+\centering\tablefont
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Financial PhraseBank} & \multicolumn{2}{c}{PubMedQA}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Reader & Accuracy & Macro F1 & Accuracy & Macro F1\\
+\midrule
+Calibration majority & 69.53 & .273 & 51.56 & .227\\
+TF--IDF logistic regression & 91.41 & .841 & 52.34 & .338\\
+Qwen2.5-1.5B & 71.09 & .456 & 19.53 & .186\\
+SmolLM2-1.7B & 43.75 & .402 & 53.13 & .341\\
+Mean probabilities & 74.22 & .499 & 28.91 & .289\\
+Lower entropy & 72.66 & .510 & 19.53 & .186\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On finance, Qwen never predicted positive and misclassified all 25 positive sentences. The supervised comparator exceeded the majority by $21.88$ pp $[13.98,29.77]$. On PubMedQA, Qwen chose the inconclusive label 106 times for 18 such answers. SmolLM2 beat majority by only $1.56$ pp $[-6.04,9.16]$. A reader's confidence can be a poor indicator of its task accuracy.
+
+\paragraph{Charging the selector.}
+Apply Proposition~\ref{prop:choice} with $k=2,d=3,c=B/4$. The selector sees both internal probability vectors and nominates the reader with lower entropy. At $B=4$ this attains $60.23\%$ on finance versus $69.09\%$ for Qwen alone and $43.20\%$ for SmolLM2 alone. On PubMedQA the three figures are $29.21\%$, $20.26\%$ and $52.08\%$. Even the label-aware ceilings of $64.91\%$ and $47.31\%$ are below the better single reader on each sample. Choosing the better reader in hindsight is a diagnostic. At $B=8$ the respective ceilings rise to $77.62\%$ and $57.86\%$, yet the entropy policy obtains only $68.76\%$ and $23.61\%$. We release all five tested budgets and the predictions for both readers. Intervals here are descriptive, paired across cases, with no adjustment for the choice of prompt or downstream comparisons.

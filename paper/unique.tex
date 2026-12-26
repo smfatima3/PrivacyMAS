@@ -1,0 +1,39 @@
+\section{Global search for the linear policy}\label{app:unique}
+In the priority model of Section~\ref{sec:priority}, fix $1\le s<k$, $1/k<W<1$, $1/k<r\le1$ and unit sensitivities. Write $h_s(c)=\sqrt{(1-c/B)^2\rho_s(c,B)}$, using Eq.~\eqref{eq:ratio} after cancellation so that $h_s$ is defined for all $c\ge0$. For $r=1/k$ the forecast carries no information and the fixed policy is optimal.
+
+\begin{prop}[One crossing for each subset size]\label{prop:unique}
+The function $c/(1-h_s(c))$ has a unique minimizer $c_s>0$. Write $B_s=c_s/(1-h_s(c_s))$. The fixed policy is optimal for this size when $B\le B_s$, with a tie at $c_s$ for $B=B_s$. When $B>B_s$ the unique optimal pilot cost for this size solves
+\[
+ h_s(c)+(B-c)h_s'(c)=0,\qquad c_s<c<B.
+\]
+\end{prop}
+\begin{proof}
+Suppress the subscript $s$. Put $a=s/k$ and
+\[
+ \lambda=\frac{W^2-w^2}{W^2+(k-1)w^2}\frac{kr-1}{k-1},
+ \quad P=a+\lambda(1-a),\quad Q=1-P,\quad R=a(1-\lambda),\quad T=1-R .
+\]
+Then $0<\lambda<1$, $PT-QR=\lambda$ and all four constants are positive. Substitution of Eq.~\eqref{eq:subset} and $a d_+ +(1-a)d_-=[W^2+(k-1)w^2]/k$ gives
+\[
+ z^3=\frac{d_+}{d_-}=\frac{P\exp(c)+Q}{R\exp(c)+T},\qquad
+ h=\frac{(1-a+az)^{3/2}}{(1-a+az^3)^{1/2}},\qquad
+ z'=\frac{(P-Rz^3)(Tz^3-Q)}{3\lambda z^2}.
+\]
+Thus $z$ increases from $1$ toward $(P/R)^{1/3}$. For $c>0$,
+\[
+ -h'=\frac{3a(1-a)(z^2-1)(1-a+az)^{1/2}}{2(1-a+az^3)^{3/2}}z'>0.
+\]
+We show $h''$ changes sign just once. Let $y=\log z$, $u=az/(1-a+az)$ and $v=az^3/(1-a+az^3)$. The logarithmic derivative of $-h'$ in $y$ is
+\[
+ G=\frac{2}{z^2-1}+\frac u2-\frac{9v}2-\frac{3Rz^3}{P-Rz^3}+\frac{3Tz^3}{Tz^3-Q}.
+\]
+The last two terms are strictly decreasing, so
+\[
+ \frac{dG}{dy}<-\frac{4z^2}{(z^2-1)^2}+\frac{u(1-u)}2-\frac{27v(1-v)}2.
+\]
+For $z\le3$ the first term is at most $-9/16$ and the second at most $1/8$. For $v\le26/27$ the last two terms on the right sum to at most zero since $u\le v$. When both $z>3$ and $v>26/27$, $Q<T$ implies
+$G<1/4+1/2-13/3+3+3/26<0$.
+Since $z,v$ increase and $G$ runs from $+\infty$ to $-\infty$, it vanishes exactly once. Hence $h''$ is negative and then positive.
+
+The derivative of $c/(1-h)$ has the sign of $1-h+ch'$, whose derivative is $ch''$. This expression starts at zero and tends to $1-h(\infty)>0$ since $z'=O(\exp(-c))$. Its sole positive zero $c_s$ lies after the inflection. Comparing $h(c)/(1-c/B)$ to one proves the first budget claim. For $B>B_s$ the derivative of that ratio has the sign of $g=h+(B-c)h'$. We have $g(0)=1$, $g(c_s)=(B-B_s)h'(c_s)<0$, $g(B)=h(B)>0$ and $g'=(B-c)h''$. Thus the first stationary point is a maximum and the second is the unique minimum, beating the fixed policy.
+\end{proof}

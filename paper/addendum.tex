@@ -1,0 +1,36 @@
+\section{Multi-round refinement at a matched budget}\label{app:rounds}
+Suppose a team refines already private reports by moving each report halfway toward their weighted mean $a=\sum_i w_i y_i$. Then $y_i'=(y_i+a)/2$ has the same weighted mean. The disagreement $\sum_iw_i(y_i-a)^2$ falls by a factor of four per update. After two refinements it is $1/16$ of its initial value while the team's action and every decision based on that action remain unchanged. This is postprocessing and spends no additional privacy budget.
+
+A different protocol asks for three fresh releases of the same unit-sensitive ideal. Let the total per-agent spend be $e$ and the round fractions be $\alpha_t>0$ with sum one. A linear unbiased combination with weights $\beta_t$ has error variance $2\sum_t\beta_t^2/(e\alpha_t)^2$. Minimization subject to $\sum_t\beta_t=1$ gives $\beta_t\propto\alpha_t^2$. Its variance relative to one full-cost report is $1/\sum_t\alpha_t^2$. New data, correlated noise or a changed estimator can alter this comparison.
+
+\begin{table}[ht]
+\caption{Independent stress test with 200 agents and pooled $B=1$. MSE and weighted disagreement are relative to one release per agent. Accuracy compares the common decision to the true threshold outcome.}
+\centering\tablefont
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Predicted MSE ratio & Observed & Disagreement & Accuracy (\%)\\
+\midrule
+One release & 1.000 & 1.000 & 1.000 & 49.86\\
+Two refinements & 1.000 & 1.000 & .0625 & 49.86\\
+Fresh, $15:20:30$ & 2.770 & 2.699 & 2.741 & 50.14\\
+Fresh, $4:3:2$ & 2.793 & 2.779 & 2.789 & 50.66\\
+Fresh, equal & 3.000 & 2.954 & 2.982 & 50.51\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We tested four and 200 agents with $B\in\{1,4,16\}$ and five seeds of 1,400 cases each. Each agent received $B/k$, with $W=0.8$ and the same independent uniform ideals as before. The two nonuniform schedules correspond to noise scales proportional to $1-0.2t$ and its reciprocal for $t=1,2,3$, each normalized to spend the same total. These are controlled variants. They do not reproduce a historical hierarchical implementation or its internal success metric. The extreme split of one unit among 200 agents leaves very little precision. Near-chance accuracy is unsurprising.
+
+\input{metric}
+\clearpage
+\section{Language-model protocol}\label{app:language}
+We sorted labeled PubMedQA identifiers and used the annotated \texttt{final\_decision} with the question and abstract contexts only. For Financial PhraseBank we used the all-agree subset and retained the first occurrence of each distinct sentence. We shuffled the two lists in that order with Python seed 36057. The analysis uses a fixed prefix of 64 examples per task. This convenience sample is separate from official leaderboard splits. The 16 calibration examples choose a fixed subset at each budget by expected accuracy, with ties resolved by smaller size then index order. The remaining 48 support paired Student intervals conditional on the fitted subset. Sampling variability in calibration and possible model pretraining exposure are not included.
+
+In full precision on a CPU, we scored the first assistant token after a single user message. The prompt requests a label from \emph{no, maybe, yes} or \emph{negative, neutral, positive}, followed by the question and evidence or the financial text. We normalized just the three single-token logits. We retained at most 384 context tokens for PubMedQA and 128 for PhraseBank, with cuts at $\lfloor iL/4\rfloor$ for length $L$. We computed all six views per case, including the complete truncated evidence and an empty-evidence control. No prompt search or fine-tuning was performed.
+
+For reader $i$ let $p_i$ be the resulting vector and $\bar p$ the mean. The selectors use the extremal values of $-\sum_j p_{ij}\log p_{ij}$ or the largest $\|p_i-\bar p\|_1$, with first-index ties. For choice $g$, top labels $a_i$, true label $y$ and randomized-response transition $Q_d$, the expected correctness is
+\begin{equation}
+ \sum_{i=1}^4 Q_4(i\mid g,c)\,Q_3(y\mid a_i,B-c).
+\end{equation}
+We likewise enumerate at most $3^4$ voting outcomes per subset. The 42 two-sided comparisons cover three selectors at $c=B/4$, two tasks and $B\in\{0.5,1,1.5,2,4,8,16\}$. Additional shares of $1/8$ and $1/2$ are descriptive. The unperturbed full-context and mean-probability readers scored $64.58\%$ and $60.42\%$ on PubMedQA, and $22.92\%$ and $35.42\%$ on PhraseBank. Empty-evidence accuracy matched the majority baseline on both. These controls highlight how little a weak model may extract from the fragments. Public benchmark scores are retained for reproducibility. Publishing raw predictions from a protected deployment would violate the assumed interface.
+\input{extra}

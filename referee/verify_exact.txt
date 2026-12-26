@@ -1,0 +1,10 @@
+Critical pilot [5.267562753620, 5.267562753621]
+Critical budget [8.766612461355, 8.766612461356]
+Uniform gain per unit cost on (0,4] <= 0.01001922590
+B=4, all fixed vectors have risk >= 0.04789855
+r=1, c=31/25, one routed report [0.04564010, 0.04573536] guaranteed saving >= 0.00216319
+r=4/5, c=43/40, one routed report [0.04683137, 0.04691784] guaranteed saving >= 0.00098072
+r=4/5, c=31/25, one routed report [0.04687526, 0.04695716] guaranteed saving >= 0.00094139
+Three-release ratio (15, 20, 30) 169/61
+Three-release ratio (4, 3, 2) 81/29
+Three-release ratio (1, 1, 1) 3

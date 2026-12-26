@@ -1,0 +1,142 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[preprint,nonatbib]{neurips_2025}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,xcolor,microtype}
+\definecolor{ink}{HTML}{163D5B}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={PrivacyMAS: When Is Private Feedback Worth Its Cost in Multi-Agent Coordination?},pdfauthor={Anonymous authors}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\fix}{\mathrm{fix}}
+\newcommand{\Lap}{\mathrm{Lap}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\given}{\,\vert\,}
+\newcommand{\sse}{\mathrm{MSE}}
+\newcommand{\tablefont}{\small\renewcommand{\arraystretch}{1.09}}
+\setlength{\emergencystretch}{1em}
+\title{PrivacyMAS: When Is Private Feedback Worth\\ Its Cost in Multi-Agent Coordination?}
+\author{Anonymous authors}
+\begin{document}
+\raggedbottom
+\maketitle
+\begin{abstract}
+When a team pays for an early signal, it has less privacy budget left for subsequent reports. We derive the exact break-even condition for linear decisions from independent Laplace reports. Under all-pairs private feedback, every positive pilot cost strictly increases optimal quadratic regret for pooled budgets up to $8.7666$ in this class. Changing the decision rule reverses the conclusion. At budget $4$, a posterior policy that privately selects one reporter beats every fixed allocation in a four-agent model, as certified by rational bounds. We also prove a strict advantage for sequential scheduling over all continuous fixed splits in a finite query menu. On 5,461 held-out two-day scheduling cases built from four weather stations, conditioning queries on earlier reports reduces regret by $10.53\%$ at budget $8$. On 12,161 air-monitoring cases, two fixed reports outperform paid forecasts. A replay of four language models on 9,344 held-out questions shows how an apparent routing gain disappears against a stronger fixed decoder.
+\end{abstract}
+
+\section{Introduction}
+A team wants to schedule a job across four sites. If the first site rules out Tuesday, the coordinator can concentrate its remaining queries on Wednesday. If both days remain plausible, it may need two-day reports from the other sites. Should it adapt? Every reply may help the decision, but also consumes privacy budget. A fair comparison must allow a fixed policy to spend the entire budget on its preferred reports.
+
+We revisit the observation in PrivacyMAS \cite{sea} that coordination signals may guide noise allocation. Its nominal privacy settings do not establish matched transcript costs. We replace the earlier impossibility claim and utility comparisons with a decision problem in which the observer, timing, neighboring inputs and loss are explicit. Appendix~\ref{app:audit} documents the evidence that motivates the change.
+
+We isolate three distinct ways information can help. A \emph{forecast} can change reporting precision before evidence arrives. A \emph{selector} can decide whose evidence to buy. An \emph{interactive policy} can use each reply both to choose the next question and to act. We derive a sharp limit for the first mechanism, certify a separation for the second, and test the third on geographically distributed observations. Public benchmark data let us evaluate hypothetical privacy boundaries without handling confidential records.
+
+\section{A team decision under one privacy budget}\label{sec:model}
+Let $k\ge2$ agents hold scalar ideals $X_i\in[0,1]$. A public context $J$ determines weights $w_i(J)>0$ summing to one. For a common action $a\in\R$, the team's loss and excess loss are
+\begin{equation}
+ L_J(a)=\sum_i w_i(J)(a-X_i)^2,\qquad
+ L_J(a)-L_J(S)=(a-S)^2,\quad S=\sum_i w_i(J)X_i .
+ \label{eq:loss}
+\end{equation}
+Expanding the squares cancels the cross term because $\sum_i w_i(J)(S-X_i)=0$. Thus estimation error is exactly regret for this decision. The unrestricted action isolates the effects of noise. Constraining the action or introducing a prior changes the problem.
+
+\paragraph{Information and timing.}
+A forecaster observes a sensitive signal $G$ correlated with the future context. It can issue one message $H$ at a predetermined cost $0\le c<B$. A coordinator observes $H$ and assigns shares $q_i(H)>0$, $\sum_i q_i=1$. Agent $i$ spends $\eps_i=(B-c)q_i$ and releases
+\begin{equation}
+ Y_i=X_i+\Delta_i Z_i/\eps_i,\qquad Z_i\stackrel{\rm iid}{\sim}\Lap(0,1).
+ \label{eq:noise}
+\end{equation}
+The known $\Delta_i>0$ bound the sensitivity of the reports for every fixed history. We use $\Delta_i=1$ in experiments. The $Z_i$ are independent of the ideals, forecast, message and context. After all reports, the coordinator learns $J$ and issues $\widehat S=\sum_i w_i(J)Y_i$. Only the shares depend on $H$ in this estimator. The fixed alternative skips the forecast and chooses the shares in advance. Both see $J$ at decision time. If $J$ were available at allocation time, both could condition on it for free.
+
+\paragraph{Privacy unit and observer.}
+Replace one protected case, which can change $G$ and all $X_i$. The observer sees the entire message transcript, including indices, assigned costs and the action. The public context is exogenous and held fixed in adjacent worlds. We allow statistical dependence between $J$ and $G$ but never compute the public context by releasing a protected forecast. The guarantee cannot hide information already contained in $J$. We require a channel with probabilities $Q(h\mid g)\le e^c Q(h\mid g')$ for \emph{all} input pairs, and $H$ independent of other variables given $G$. We write discrete probabilities for clarity. Densities under a common dominating measure give the same arguments.
+
+\begin{prop}[Transcript accounting]\label{prop:dp}
+If at every common public history the next release is conditionally $\eps_t$-differentially private and every path satisfies $\sum_t\eps_t\le B$, then the transcript is pure $B$-differentially private.
+\end{prop}
+\begin{proof}
+For adjacent cases $d,d'$ and any common transcript $\tau$, factor its likelihood ratio as
+\begin{equation}
+ \frac{p_d(\tau)}{p_{d'}(\tau)}
+ =\prod_t\frac{p_d(\tau_t\mid\tau_{<t})}{p_{d'}(\tau_t\mid\tau_{<t})}
+ \le \exp\!\left(\sum_t\eps_t(\tau_{<t})\right)\le e^B .
+ \label{eq:privacy}
+\end{equation}
+Integrate over any event. The pilot contributes at most $c$. By the triangle inequality, the log density ratio of report $i$ is at most $\eps_i|X_i-X_i'|/\Delta_i\le\eps_i$. Allocations, stopping decisions made from public history and the final action are postprocessing. A filter can reject a step before it would exceed the cap \cite{rogers,whitehouse}. Padding stopped paths with null messages gives the same proof.
+\end{proof}
+
+This is a per-case, one-decision budget. Repeated access to the same case requires continued accounting. A pooled cap can be conservative when records are disjoint across agents. Private training updates, raw disagreement scores, message timing and unprotected side channels are outside the guarantee. The simulation uses reproducible pseudorandom draws and ideal real-valued privacy analysis.
+
+\section{The value of a private forecast}\label{sec:theory}
+Write $A_i=2w_i(J)^2\Delta_i^2$, $\mu_i=\E A_i$, $m_i(H)=\E[A_i\mid H]$ and
+$F(u)=(\sum_i u_i^{1/3})^3$. The following result also holds for integrable positive coefficients determined before the choice of shares. They may depend on $H$, and fresh noise must be independent of them. For Theorem~\ref{th:two} we additionally require $A\perp H\mid G$. The optimality claim concerns Eq.~\eqref{eq:noise} with a fixed linear decision rule.
+
+\begin{theorem}[Optimal shares and break-even condition]\label{th:one}
+For a given pilot channel and cost, the unique optimal reporting shares and minimum expected regret are
+\begin{equation}
+ q_i^*(H)=\frac{m_i(H)^{1/3}}{\sum_j m_j(H)^{1/3}},\qquad
+ \risk_H^*=\frac{\E F(m(H))}{(B-c)^2},\qquad
+ \risk_{\fix}^*=\frac{F(\mu)}{B^2}.
+ \label{eq:shares}
+\end{equation}
+The best fixed shares are proportional to $\mu_i^{1/3}$. Feedback strictly improves regret precisely when
+\begin{equation}
+ \frac{c}{B}<1-\sqrt{\frac{\E F(m(H))}{F(\mu)}} .
+ \label{eq:breakeven}
+\end{equation}
+At equal reporting budgets the allocations tie if and only if $m(H)$ is almost surely proportional to $\mu$.
+\end{theorem}
+\begin{proof}
+Conditional on the ideals, context and pilot, each $Z_i$ has mean zero and variance $2$. Independence removes every cross term in the square of $\widehat S-S$. Taking the remaining conditional expectation gives
+\begin{equation}
+ \E[(\widehat S-S)^2\mid H]=(B-c)^{-2}\sum_i m_i(H)/q_i^2.
+ \label{eq:risk}
+\end{equation}
+Fix $H$ and suppress its argument. The objective diverges at the boundary. For the Lagrangian $\sum_i m_i/q_i^2+\lambda(\sum_i q_i-1)$, stationarity gives $2m_i/q_i^3=\lambda$ for every $i$. Normalizing yields Eq.~\eqref{eq:shares}. The Hessian has positive diagonal entries $6m_i/q_i^4$ and all other entries zero, proving uniqueness. Substitution yields $F(m)$, and integration gives $\risk_H^*$. With no pilot the same minimization uses $\mu$ and all of $B$.
+
+At equal reporting budgets the fixed minimizer is feasible for each $H$, so $\E F(m(H))\le F(\mu)$. The nonnegative conditional gap has expectation zero exactly when the fixed shares are conditionally optimal almost surely. Uniqueness makes this equivalent to proportionality. Comparing the two positive risks and taking square roots proves Eq.~\eqref{eq:breakeven}.
+\end{proof}
+
+The expectation in Eq.~\eqref{eq:breakeven} changes with $c$ when a larger spend improves the channel. The test must be evaluated at that channel. If the relative coefficients are already public, there is nothing to learn for this objective. In particular, uniform allocation is optimal precisely when the relevant conditional coefficients are equal. For a heuristic policy replace $\E F(m)$ by $\E\sum_i m_i/q_i(H)^2$.
+
+\subsection{A sharp bound for all-pairs private feedback}
+How informative can a paid forecast be? Put $z=\exp(c/3)$ and define
+\begin{equation}
+ K(c)=\frac{27z^2(z+1)^2}{4(z^2+z+1)^3},\qquad
+ B_\star=\min_{c>0}\frac{c}{1-\sqrt{K(c)}}\simeq 8.76661246 .
+ \label{eq:critical}
+\end{equation}
+
+\begin{theorem}[Cost of learning relevance]\label{th:two}
+Under the all-pairs channel and independence assumptions in Section~\ref{sec:model},
+$\risk_H^*/\risk_{\fix}^*\ge K(c)/(1-c/B)^2$. For $B\le B_\star$, every positive fixed pilot cost strictly increases optimal regret for the linear action. For every $B>B_\star$ there is a finite team with positive weights and a pilot that strictly improves it.
+\end{theorem}
+\begin{proof}
+For a possible $h$, write $v_i=m_i(h)/\mu_i$ and $\pi_i=\mu_i^{1/3}/\sum_j\mu_j^{1/3}$. Since $v_i=\E[A_i Q(h\mid G)]/(\mu_i P(H=h))$, each $v_i$ is a weighted average of the same likelihoods divided by $P(H=h)$. Thus $\max v_i/\min v_i\le e^c$. Set $x_i=(v_i/\min v)^{1/3}\in[1,z]$, $u=\sum_i\pi_i x_i$ and $D=z^2+z+1$. Convexity bounds $x^3$ above by its chord $1+D(x-1)$ on this interval. Consequently
+\begin{equation}
+ \frac{F(m(h))}{F(\mu)\sum_i\pi_i v_i}
+ =\frac{u^3}{\sum_i\pi_i x_i^3}
+ \ge\frac{u^3}{1+D(u-1)}\ge K(c).
+ \label{eq:chord}
+\end{equation}
+For $z>1$ the derivative changes sign from negative to positive at $u=3(D-1)/(2D)$, which lies in $[1,z]$. Substitution gives Eq.~\eqref{eq:critical}. The case $c=0$ follows directly. Average over $H$, use $\E v_i=1$, and apply Theorem~\ref{th:one}. For $c>0$, if the likelihood is nonconstant on the support of $G$, strict positivity of every $A_i$ puts each weighted mean strictly between the essential extrema. Thus the ratio range is strictly smaller than $e^c$ and the chord bound is strict. Constant likelihood gives ratio one before charging, also strictly above $K(c)$. Rearranging yields the stated threshold. Appendix~\ref{app:sharp} proves sharpness and the unique scalar minimum.
+\end{proof}
+
+This bound assumes that the pilot only sets shares, that reports use fresh Laplace noise, and that the forecast channel protects every input pair. A record-level channel on a large database need not satisfy this last condition. The threshold is neither a recommended privacy setting nor a limit for arbitrary interactive protocols.
+
+\input{experiments}
+\input{references}
+\appendix
+\input{supplement}
+\input{unique}
+\input{certificate}
+\input{scheduling}
+\input{field}
+\input{textpilot}
+\input{large}
+\input{fresh}
+\end{document}

@@ -1,0 +1,117 @@
+\section{Which agent should report?}\label{sec:priority}
+We study a forecast problem in which the optimal channel can be derived as well as the optimal allocation. Let $G$ be uniform on $[k]=\{1,\ldots,k\}$. The priority $J$ matches $G$ with probability $r\in[1/k,1]$ and otherwise takes a uniformly random other index. The priority agent has weight $W\in(1/k,1)$ and each other agent has weight $w=(1-W)/(k-1)$. All ideals contribute to the target. The ideal vector is independent of $(G,J)$ and the channel randomness throughout this section. Drawing $G$ first merely specifies the joint law. At $r=1$, the eventual public priority perfectly reveals the forecast, so this is an optimistic test of advance information under an imposed channel constraint. We also study $r=0.8$.
+
+\begin{prop}[Optimal subset forecast]\label{prop:subset}
+For fixed cost $c>0$ it suffices to optimize over subset sizes $s=1,\ldots,k-1$. The forecaster outputs a size-$s$ subset $H$ with probability proportional to $\exp(c\,\ind\{G\in H\})$. Define
+\begin{equation}
+ \begin{gathered}p=\frac{s e^c}{k-s+s e^c},\qquad b=rp+\frac{(1-r)(s-p)}{k-1},\\
+ d_+=w^2+(W^2-w^2)\frac{b}{s},\quad
+ d_-=w^2+(W^2-w^2)\frac{1-b}{k-s}.\end{gathered}
+ \label{eq:subset}
+\end{equation}
+With unit sensitivities the linear risk is minimized by shares proportional to $d_+^{1/3}$ inside $H$ and $d_-^{1/3}$ outside it. Its ratio to the optimal fixed risk is
+\begin{equation}
+ \rho_s(c,B)=
+ \frac{\big[s d_+^{1/3}+(k-s)d_-^{1/3}\big]^3}
+ {k^2[W^2+(k-1)w^2](1-c/B)^2}.
+ \label{eq:ratio}
+\end{equation}
+\end{prop}
+\begin{proof}
+Given output $h$, put $v_i=Q(h\mid i)/P(H=h)$. Then $\sum_i v_i=k$ and $\max v_i\le e^c\min v_i$. The probability that $J=i$ conditional on $h$ equals
+$[rv_i+(1-r)(k-v_i)/(k-1)]/k$. Hence the conditional squared weights are affine in $v$. The optimal conditional risk is concave in $v$, being the infimum over allocations of linear functions of these squared weights. A minimum over this polytope occurs at a vertex.
+
+A vertex must have a tight ratio constraint. Otherwise it lies in the relative interior. If there is an intermediate entry, scale all extreme entries together by $1\pm\delta$ and compensate with that intermediate entry to preserve the sum. Both perturbations are feasible for sufficiently small $\delta$, contradicting extremality. Thus a minimizing vertex has $s$ high entries and $k-s$ low entries. All permutations have the same conditional value. The stated channel realizes exactly these permutations and has an input-independent normalizer. Its likelihood ratios are at most $e^c$. The chance that $H$ contains $G$ is $p$, and the chance that it contains $J$ is $b$. This gives the two squared weights in Eq.~\eqref{eq:subset}. Theorem~\ref{th:one} yields Eq.~\eqref{eq:ratio}, since symmetry makes the fixed optimum uniform.
+\end{proof}
+
+\paragraph{ADAPT with a budget cap.}
+Before the episode, minimize Eq.~\eqref{eq:ratio} over $s$ and $0<c<B$, keeping the fixed policy of ratio one as a candidate. If the minimum does not improve on one, send no pilot. Otherwise release the selected subset, announce the shares, collect the reports and act after $J$ arrives. Appendix~\ref{app:unique} proves uniqueness of the break-even cost for each informative subset size and gives a global search rule. It uses a known forecast law or independent calibration data. Appendix~\ref{app:learn} gives a convergence bound for estimated conditional coefficients.
+
+\subsection{Allowing a prior and silent agents}
+Suppose the $X_i$ are independent uniform variables on $[0,1]$. Let $\eta(e)$ denote the expected posterior variance of one ideal after observing $X+\Lap(0,1/e)$, and $\eta(0)=1/12$. At cost zero the agent stays silent. Estimate every ideal by its posterior mean, using $1/2$ for an omitted agent. The team then takes the weighted sum. The independent centered posterior errors have zero cross moments. Conditional on a subset, the optimal expected regret is therefore
+\begin{equation}
+ \min_{\substack{e_i\ge0\\\sum_i e_i\le B-c}}
+ \left[d_+\sum_{i\in H}\eta(e_i)+d_-\sum_{i\notin H}\eta(e_i)\right].
+ \label{eq:post}
+\end{equation}
+The objective for fixed costs remains linear in the conditional squared weights, so the vertex proof still applies. The fixed policy optimizes over \emph{all} cost vectors, including sparse ones. The cube-root formula need not apply. Appendix~\ref{app:post} bounds the continuous optima by dynamic programming. In both classes, allocation precedes the reports and the only input to the pilot is $G$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{risk.pdf}
+\caption{The estimator changes the value of feedback. Each panel divides expected regret by the best fixed risk for that estimator. Left, a forced pilot can increase loss even with a perfect forecast. The dotted line marks the optimized four-agent break-even budget. Right, with posterior means and optional silence, routing can help below that boundary. Markers show evaluated budgets, with grid-feasible risks on the right.}
+\label{fig:risk}
+\end{figure}
+
+\section{Controlled experiments}\label{sec:experiments}
+We use $k=4$, $W=0.8$ and $r=1$ unless indicated. We compare a fixed allocation, a pilot that always spends $B/4$ on a single index, and an optimized policy that can skip feedback. Both pilot policies use the appropriate conditional shares for the linear action. We evaluate squared regret and agreement with the binary decision $\ind\{S\ge 1/2\}$. We use $40$ independent seeds with $4{,}096$ episodes each, sharing latent examples and noise draws across policies within each seed. The 95\% intervals are pointwise paired Student intervals on the 40 seed means. They measure simulation error under this model. The main Holm family contains two comparisons against fixed, two outcomes and 11 budgets from $0.5$ to $32$ (44 tests). Other analyses are exploratory. High budgets are weak-privacy stress tests.
+
+\begin{table}[t]
+\caption{Linear reports on matched episodes. The comparison is paid policy minus fixed. Brackets give paired 95\% intervals. Accuracy changes are percentage points (pp). The optimized policy skips feedback at $B=1.5$ and $10$, exactly matching fixed.}
+\label{tab:linear}
+\centering\tablefont
+\begin{tabular}{rllrr}
+\toprule
+$B$ & Policy & Fixed MSE & Change in MSE & Change in accuracy (pp)\\
+\midrule
+1.5 & Quarter & 9.3420 & $+7.131\ [7.051,7.210]$ & $-1.03\ [-1.08,-0.98]$\\
+10 & Quarter & 0.2102 & $+0.0283\ [0.0259,0.0308]$ & $+0.47\ [0.36,0.58]$\\
+12 & Optimized & 0.1460 & $-0.0203\ [-0.0227,-0.0179]$ & $+1.59\ [1.44,1.73]$\\
+16 & Optimized & 0.0821 & $-0.0294\ [-0.0304,-0.0284]$ & $+3.25\ [3.09,3.41]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{When feedback hurts.}
+Figures~\ref{fig:risk} and~\ref{fig:sens} show how cost changes the result. The numerical break-even budget for four linear reports is $10.5932$, attained at $c\simeq3.893$ with $s=1$. The team-specific threshold exceeds the dimension-independent limit. At $B=1.5$, paying one quarter for the pilot increases expected linear risk by a factor of $1.762$. A noisy forecast changes the shares very little while reducing the budget of every report. At $B=16$ the optimizer spends $5.049$ and assigns $58.36\%$ of the remainder to the selected agent. Predicted risk falls from $0.08167$ to $0.05268$. All eight displayed contrasts in Table~\ref{tab:linear} have Holm-adjusted $p<10^{-7}$. Exact zero differences were assigned $p=1$.
+
+\paragraph{When the metric reverses the answer.}
+At $B=10$, the quarter policy increases squared error yet improves binary accuracy. An independent integration gives $71.02\%$ for fixed and $71.43\%$ for the quarter policy, with expected squared errors $0.2091$ and $0.2357$. A few large errors matter more for squared loss than for a sign decision. Appendix~\ref{app:binary} gives an analytic counterexample and describes the integration.
+
+\begin{table}[t]
+\caption{Optimizing posterior decisions. Entries bound expected regret numerically, with endpoints rounded outward to five decimals. The last columns give a feasible adaptive design. Positive pilot costs here select one reporter. $r$ is forecast reliability.}
+\label{tab:posterior}
+\centering\tablefont
+\begin{tabular}{rrcccc}
+\toprule
+$B$ & $r$ & Best fixed & Best adaptive & Pilot cost & Report costs\\
+\midrule
+2 & 1 & $[.05174,.05178]$ & $[.05173,.05178]$ & 0 & $(2,0,0,0)$\\
+4 & 1 & $[.04810,.04813]$ & $[.04560,.04569]$ & 1.24 & $(2.76,0,0,0)$\\
+4 & .8 & $[.04810,.04813]$ & $[.04681,.04688]$ & 1.075 & $(2.925,0,0,0)$\\
+8 & 1 & $[.04178,.04181]$ & $[.02792,.02801]$ & 2.82 & $(5.18,0,0,0)$\\
+8 & .8 & $[.04178,.04181]$ & $[.03285,.03292]$ & 2.735 & $(5.265,0,0,0)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{When selective reporting helps.}
+At $B=4$, the best fixed grid design spends all four units on one predetermined reporter. The adaptive design selects that reporter privately. At $B=8$, the best fixed design splits the budget between two agents. The adaptive design still selects one (Table~\ref{tab:posterior}). The paired simulation at $B=8$ yields an MSE change of $-0.01358$ with interval $[-0.01378,-0.01339]$ and a binary accuracy increase of $11.93$ pp $[11.65,12.21]$. At $B=2$ the numerical intervals overlap. A separate rational certificate (Appendix~\ref{app:certificate}) rules out a grid artifact. At $B=4$ every fixed allocation has risk at least $0.04789855$, yet a common singleton policy costs $1.24$ for selection and $2.76$ for reporting and has risk at most $0.04695716$ throughout $0.8\le r\le1$. This is a gain from routing alone.
+
+\paragraph{When fusion helps.}
+Setting $W=1/4$ removes the priority advantage. At $B=16$ a single fixed reporter with posterior imputation attains $67.25\%$ binary accuracy. Four equally funded posterior reports attain $74.49\%$, an increase of $7.24$ pp $[6.97,7.50]$. Here the decision benefits from combining independent information even though learning a priority has zero value. Appendix~\ref{app:controls} includes no-communication, central and unperturbed controls.
+
+\paragraph{Reliability and shift.}
+With $r=0.8$ the four-agent linear threshold rises to $22.252$. At $B=16$ a stale $r=1$ allocation yields MSE $0.1536$ against $0.0822$ for fixed, a paired increase of $0.0714$ $[0.0688,0.0740]$. Reoptimizing skips the pilot. A second test flips agent 1's input to $1-X_1$ while retaining the true target. Applying posterior means to linear-optimized schedules gives an adaptive-minus-fixed MSE difference of $-0.000007$ $[-0.000170,0.000155]$. Reliability of the reports and predictability of their importance are different assumptions.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{sensitivity.pdf}
+\caption{Sensitivity of linear regret. Left, one private index with four agents and $r=1$. The $B=4$ curve exceeds the plotted range. Right, the team-specific break-even budget falls as the priority becomes more concentrated relative to the other weights. The dotted line is the uniform lower bound from Theorem~\ref{th:two}.}
+\label{fig:sens}
+\end{figure}
+
+\paragraph{Repeated communication.} Two refinements toward the weighted mean reduce disagreement by 93.75\% while leaving the decision unchanged. Three fresh reports of the same ideal can instead increase noise when they share a fixed budget. Appendix~\ref{app:rounds} gives the calculation and a 7,000-case test at each scale and budget.
+\input{applications}
+\section{Relation to earlier work}
+PrivacyMAS \cite{sea} proposed adaptive noise for agent coordination. The present analysis replaces its static impossibility claim with a conditional comparison. A known fixed-budget optimization in private datacube release already gives a cube-root allocation \cite{cube}. We use that optimization to measure the value of a paid observation. The scalar chord bound in Eq.~\eqref{eq:chord} is a reciprocal generalized Kantorovich constant \cite{dannan}. The two-level construction is related to staircase mechanisms \cite{kairouz} and subset responses for distribution estimation \cite{wang}. Our calculation couples the information obtained by these channels to the precision left for the team.
+
+Adaptive privacy filters \cite{rogers,whitehouse} motivate the explicit transcript cap. DPMAC \cite{dpmac} learns private senders for cooperative reinforcement learning. Chen et al.~\cite{chen} protect state trajectories in multi-agent planning. Joseph et al.~\cite{joseph} study interactivity under local privacy. Our scheduling policies are sequentially interactive in their terminology, with each site queried at most once. We constrain the sum over a joint case and let replies influence later expenditures. Kairouz et al.~\cite{multi} establish optimal noninteractive randomized response for single-bit parties with individual privacy constraints. Theorem~\ref{th:joint} gives each site a two-day state, three query options and a joint path budget. CalBench \cite{calbench} and PAC-Bench \cite{pac} evaluate disclosure in language-agent collaboration. Here the observable alphabet and channel probabilities are explicit, so the likelihood of a full transcript can be evaluated.
+
+\section{Limitations and conclusion}
+\paragraph{What the observer sees.}
+If a curator already knows all predictions and can withhold the reporter's identity, releasing a single randomized consensus label avoids paying for the index. In scheduling the sites retain their local states. The coordinator has access only to privatized answers and public history. These are different trust assumptions. The choice determines whether private routing is necessary at all.
+
+\paragraph{Scope.}
+The threshold applies to a single forecast followed by linear Laplace aggregation. It does not constrain categorical protocols. The posterior separation assumes independent uniform ideals, and the monitoring and scheduling objectives are modeled. Publicly known priorities, different adjacency or a trusted curator can change which policy wins. High budgets provide weak privacy. Our language experiments test classification protocols, with no tool use or autonomous negotiation.
+
+The key distinction is what happens to an early message. Buying it solely to set precision is expensive. Selecting one reporter can help when silence is allowed. When several local observations matter, using replies to guide the next question can reduce regret even against a tuned fixed schedule. A credible empirical comparison must give both policies the same decision objective, information boundary and privacy cap.

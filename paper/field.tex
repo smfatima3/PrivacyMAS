@@ -1,0 +1,29 @@
+\section{A decision from twelve real monitoring sites}\label{app:field}
+\paragraph{Observed inputs and modeled objective.}
+We use Chen's \href{https://doi.org/10.24432/C5RK5G}{Beijing Multi-Site Air Quality} data (UCI, 2017, CC BY 4.0). The archive contains hourly observations at twelve monitoring sites and meteorological variables from nearby weather stations. Three fixed teams of four operate on consecutive nonoverlapping hour pairs. At the first hour each agent holds one bit $X_i$, indicating whether its PM$_{2.5}$ reading exceeds its own training 75th percentile. An auxiliary forecaster knows the index $G$ with the highest wind speed. The next hour's highest-wind index $J$ becomes public after reports. Ties rotate by pair index. The action estimates the fraction of elevated sites with weight $W$ on $J$ and $(1-W)/3$ elsewhere. This is a modeled coordination task on public observations, with no operational or health interpretation.
+
+\paragraph{Temporal evaluation.}
+We retain 48,751 of 52,596 quartet-hours with complete required fields. We fit on March 2013 through February 2015 (24,313), select policies on the following year (12,277) and test on March 2016 through February 2017 (12,161). In the test period the wind indices coincide in $51.69\%$ of cases and $14.16\%$ of quartet-hours contain both elevated and non-elevated sites. For each team we estimate the joint frequencies of $(X,G,J)$ with half a count per cell. The common action is the fitted posterior mean given $J$, any pilot and the reports. We marginalize over all possible messages exactly and threshold the action and target at $1/2$ for accuracy.
+
+\paragraph{Transcripts and comparison.}
+The modeled protected record is $(G,X_1,\ldots,X_4)$ for one quartet-hour, holding the team, eligibility and $J$ fixed. Public fitting and validation records are separate. A paid pilot sends $G$ by four-way randomized response at cost $c$. Each reporting site uses binary randomized response at its assigned cost. The pathwise sum is at most $B$. The fixed menu contains 165 splits in eighths, four equal triples and silence. We minimize validation regret within this menu for each team. Paid selection optimizes the same menu on the remaining budget separately for each pilot outcome, then selects $c/B\in\{1/8,1/4,1/2\}$ on validation data. Across both weight settings and seven budgets, allowing $c=0$ always selected fixed reporting. Revealing $G$ for free relaxes privacy and is only a diagnostic.
+
+\begin{table}[ht]
+\caption{Test mean squared regret at $W=0.8$. A single site and fixed allocations are each selected on validation data. The last column exposes $G$ before reporting.}
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$B$ & No reports & One site & Four equal & Fixed menu & Paid pilot & Free $G$\\
+\midrule
+2 & .15107 & .09680 & .13317 & .09680 & .10627 & .09540\\
+4 & .15107 & .04943 & .09309 & .04943 & .05604 & .04631\\
+8 & .15107 & .03838 & .03600 & .02639 & .03014 & .02127\\
+16 & .15107 & .03816 & .00776 & .00696 & .00831 & .00543\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Does one site suffice?}
+At $B=8$ each team chose two reporters. Relative to the validation-selected single site, MSE changed by $-0.01199$ $[-0.01776,-0.00622]$ and accuracy rose by $1.87$ percentage points $[0.74,3.00]$. The paid pilot increased MSE by $0.00376$ $[0.00304,0.00447]$ against fixed. These exploratory 95\% intervals use a paired delete-month jackknife across all teams with 12 blocks. They do not capture fit uncertainty or dependence spanning months.
+
+Even granting one noiseless bit and hindsight, any policy limited to team identity, $J$ and one fixed site's flag has empirical MSE at least $0.03526$. For each candidate site, fit the sample mean of the target in every $(J,X_i)$ cell. This minimizes cellwise squared loss, and randomization cannot improve it. Choose the lowest total per team and pool by case count. The two-report result beats this finite-sample floor. This argument does not apply to richer local measurements, time covariates or adaptive site selection.

@@ -1,0 +1,80 @@
+\section{Sharpness and computation of the threshold}\label{app:sharp}
+For $t=\tanh(c/6)$, write $h(c)=\sqrt{K(c)}$. Substitution and differentiation give
+\begin{equation}
+ h(c)=\frac{3\sqrt3(1-t^2)}{(3+t^2)^{3/2}},\qquad
+ h'(c)=-\frac{\sqrt3}{2}\frac{t(1-t^2)(9-t^2)}{(3+t^2)^{5/2}}.
+\end{equation}
+Since $t'=(1-t^2)/6$, the sign of $h''(c)$ is the negative of the sign of $27-126t^2+35t^4$. This polynomial decreases from $27$ to $-64$ as $t$ increases from zero to one. For $f(c)=c/(1-h(c))$, the derivative has the sign of $D(c)=1-h(c)+ch'(c)$ and $D'(c)=ch''(c)$. Thus $D$ first decreases and then increases, with $D(0)=0$ and $D(\infty)=1$. There is exactly one positive minimizer. The rational bisection in \texttt{verify\_exact.py} brackets the root in $[5.267562753620,5.267562753621]$ and $B_\star$ in $[8.766612461355,8.766612461356]$. It encloses $\exp(-c/3)$ by Taylor remainders, brackets square roots by integer arithmetic and checks the sign of $D$ at each step. In particular, $K(c)=1-c^2/12+O(c^4)$ near zero. The largest possible gain from a small pilot is second order, while the loss of reporting precision is first order.
+
+\paragraph{Attainability in the limit.}
+Take the priority model with $r=1$ and let $W$ tend to one. For a given $c$ and a size-$s$ subset, set $\alpha=s/k$. The risk ratio before charging the pilot tends to
+\begin{equation}
+ \lim_{W\uparrow1}(1-c/B)^2\rho_s(c,B)
+ = \frac{[1+\alpha(z-1)]^3}{1+\alpha(z^3-1)},\qquad z=e^{c/3}.
+\end{equation}
+This follows by putting $w=0$ and $b=p$ in Eq.~\eqref{eq:subset}. The chord inequality becomes equality when every $x_i$ is either $1$ or $z$, and its minimizing mean is attained for $\alpha=(z+2)/(2(z^2+z+1))$. Approximate this fraction by $s/k$. For $B>B_\star$, the minimizing $c$ in Eq.~\eqref{eq:critical} yields a strict inequality at the limit. Continuity preserves it at some finite $k$ with $W<1$ and all weights positive. This completes the proof of Theorem~\ref{th:two}.
+
+\section{Calibration and the two-agent control}\label{app:learn}
+\begin{prop}[Plug-in regret]
+For a fixed channel suppose $(1-\delta)m_i(h)\le\widehat m_i(h)\le(1+\delta)m_i(h)$ for all coordinates and realized outputs, with $0\le\delta<1$. Then substituting $\widehat m$ into Theorem~\ref{th:one} increases the minimum risk by a factor of at most $(1+\delta)/(1-\delta)$.
+\end{prop}
+\begin{proof}
+For $g_m(q)=\sum_i m_i/q_i^2$ and the plug-in minimizer $\widehat q$,
+\begin{equation}
+ g_m(\widehat q)\le\frac{g_{\widehat m}(\widehat q)}{1-\delta}
+ \le\frac{g_{\widehat m}(q^*)}{1-\delta}
+ \le\frac{1+\delta}{1-\delta}F(m).
+\end{equation}
+Divide by $(B-c)^2$ and take expectations.
+\end{proof}
+If $A_i\in[a,M]$, $a>0$, and each of $|\mathcal H|$ output strata has at least $n$ independent public calibration cases, Hoeffding's inequality and a union bound give simultaneous relative error at most
+\begin{equation}
+ \delta=\frac{M-a}{a}\sqrt{\frac{\log(2k|\mathcal H|/\xi)}{2n}}
+\end{equation}
+with probability at least $1-\xi$. Once $\delta<1$ the proposition applies. Sample means converge almost surely for a fixed finite channel under independent sampling within each stratum, so the shares converge by continuity. This does not prove convergence of network training or guarantee stability under shift. Protected calibration data would require additional accounting.
+
+At $B=24,r=0.8$, the exact design pays $c=3.358$. Over 2,000 independent simulated calibration sets per size, we sampled the conditional priority frequencies for each output and recomputed the exact risk of the estimated shares. Fixed risk was $0.03630$ and the known-law optimum $0.03540$. The plug-in policy beat fixed in $38.65\%$ of sets with 64 examples per output, and $99.9\%$ with 256. The median ratios to optimal risk were $1.0291$ and $1.0064$, respectively.
+
+\paragraph{Degeneracy of distance to consensus.}
+For predictions $p_1,p_2$ and $\bar p=(p_1+p_2)/2$, the two residuals are $(p_1-p_2)/2$ and its negative. Thus any norm assigns identical disagreement. Among 10,000 independent pairs of three-class Dirichlet$(1,1,1)$ predictions, the largest absolute gap in $\ell_1$ distances was $3.34\times10^{-16}$ or less. The median entropy gap was $0.176$ nats. Among 10,000 four-agent draws the median range of disagreement was $0.460$. A nonzero range does not guarantee that disagreement predicts correctness. A raw selector based on either statistic still requires protection.
+
+\section{Numerical optimization of posterior regret}\label{app:post}
+For $e>0$, set $a=ey$, $b=e(1-y)$. Integrating the Laplace density against a uniform prior on $[0,1]$ gives, for $0\le y\le1$, the marginal density and conditional mean
+\begin{equation}
+ f_e(y)=1-\tfrac12(\exp(-a)+\exp(-b)),\qquad
+ M_e(y)=y+\frac{(1+a)\exp(-a)-(1+b)\exp(-b)}{2e f_e(y)} .
+\end{equation}
+Here $e$ denotes the report cost. The two tails have constant posterior means $M_e(0)=1/e-1/(\exp(e)-1)$ and $1-M_e(0)$. The total tail probability is $(1-\exp(-e))/e$. The variance decomposition gives
+\begin{equation}
+ \eta(e)=\tfrac1{12}
+ -\int_0^1 f_e(y)(M_e(y)-1/2)^2\,dy
+ -\frac{1-\exp(-e)}{e}(M_e(0)-1/2)^2 .
+\end{equation}
+We used 64-point Gauss--Legendre quadrature for the integral. Across the evaluated grids the maximum change from 32 nodes was below $1.86\times10^{-13}$. The supporting code gives a truncation bound. Reported brackets use ordinary floating-point arithmetic.
+
+\paragraph{Grid solver.}
+Let $h$ be the budget step and $T=B/h$ integral. If $j$ coordinates have equal coefficients, the minimum unweighted sum of risks using $t$ units obeys
+\begin{equation}
+ F_1(t)=\eta(th),\qquad
+ F_j(t)=\min_{0\le d\le t,\ d\ \mathrm{integer}}\{\eta(dh)+F_{j-1}(t-d)\}.
+\end{equation}
+For each $s$ and pilot expenditure $i$ in grid units, enumerate the selected group's expenditure $d=0,\ldots,T-i$. Minimize $d_+ F_s(d)+d_- F_{k-s}(T-i-d)$, with $d_\pm$ evaluated at $c=ih$. At zero cost use $[W^2+(k-1)w^2]F_k(T)/k$. This handles unequal costs and silence within a group. Both $h=0.01$ and $0.005$ were evaluated.
+
+\paragraph{Continuous optimum.}
+For $0<e_1<e_2$, add to an $e_2$ report independent noise that is zero with probability $(e_1/e_2)^2$ and otherwise Laplace with scale $1/e_1$. Multiplying characteristic functions gives $(1+u^2/e_1^2)^{-1}$ at frequency $u$, as required for an $e_1$ release. Thus $\eta$ is nonincreasing. Pairwise exchanges allow higher costs to be assigned to larger squared weights. Increasing $c$ shifts weight toward the selected group for $r\ge1/k$, so for sorted costs this cannot raise regret when report costs are held fixed.
+
+Round every cost upward to the next grid point, including the pilot. This preserves the order and cannot increase loss. The total increase is less than $(k+1)h$ and the resulting total is a grid point, so it is at most $B+kh$. For a fixed policy the total is at most $B+(k-1)h$. Grid optima at these expanded caps give lower bounds, while feasible grid optima at $B$ give upper bounds. This argument does not assume convexity of $\eta$.
+
+\section{Threshold decisions and numerical checks}\label{app:binary}
+Consider two independent Laplace terms of scales $b_1=u/q$, $b_2=v/(1-q)$, with $u,v>0$ unequal and total reporting cost absorbed into $u,v$. Direct convolution gives density at zero $1/[2(b_1+b_2)]$. At a small positive decision margin $\gamma$, the error probability is
+\begin{equation}
+ \tfrac12-\frac{\gamma}{2(b_1+b_2)}+o(\gamma).
+\end{equation}
+Minimizing the sum of scales gives $q=\sqrt u/(\sqrt u+\sqrt v)$. This differs from the variance minimizer $u^{2/3}/(u^{2/3}+v^{2/3})$. Comparing these two fixed shares proves that the variance minimizer has strictly higher error for sufficiently small positive margins.
+
+For the four-agent calculation, enumerate $G,J,H$ and solve for shares independently with constrained numerical minimization. The largest relative discrepancy from the analytic risk was below $2.1\times10^{-8}$ across 77 configurations. For the binary check, each Laplace variable is a difference of independent exponentials. Hence the weighted noise is a difference of two independent sums of exponentials. We compute the tail of that difference using matrix exponentials, integrate against the piecewise polynomial density of $|S-1/2|$ and average over subset membership. The density follows by inclusion--exclusion for weighted independent uniforms. Increasing the quadrature order per interval from 12 to 24 changed accuracy by less than $7\times10^{-10}$.
+
+\paragraph{Search details.}
+The linear comparison uses $B\in\{0.5,1,1.5,2,4,8,10,12,16,24,32\}$. For each subset size we evaluate 2,001 costs up to $(1-10^{-6})B$ and refine local minima by bounded scalar minimization. We retain zero cost for numerical ties. For break-even values we minimize $c/(1-\sqrt{D_s(c)})$ over $c\in[0.001,32]$, where $D_s(c)$ is the ratio in Eq.~\eqref{eq:ratio} with the factor $(1-c/B)^2$ removed from the denominator. For $W=0.8$, $r=1$ and $k=2,4,8,16,32$ the numerical thresholds are $20.635,10.593,9.131,8.952,8.834$, respectively. The optimal subset sizes at the crossings are $1,1,1,2,3$.
+
+\input{controls}

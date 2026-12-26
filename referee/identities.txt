@@ -1,0 +1,20 @@
+OK chord slack
+OK chord derivative
+OK chord minimum
+OK sharp limiting share
+OK critical sign calculation
+OK hyperbolic substitution
+OK first derivative
+OK curvature
+OK quadratic coefficient of K
+OK inside weight
+OK outside weight
+OK determinant
+OK derivative of z cubed
+OK group curvature calculation, h'/h in z
+OK log derivative G
+OK slope in log z
+OK marginal density
+OK posterior displacement numerator
+OK left tail posterior mean
+OK Laplace degradation kernel

@@ -1,0 +1,24 @@
+\section{An independent certificate for selective reporting}\label{app:certificate}
+The following coarser bounds certify a strict improvement over the entire continuous fixed class using only rational arithmetic. They do not rely on the accuracy of the quadrature or on locating an adaptive optimum.
+
+\begin{prop}[A common routing policy]\label{prop:certificate}
+In the priority model with $k=4$, $W=4/5$, unit sensitivities, $B=4$ and independent uniform ideals independent of the forecast and priority, every fixed allocation has expected quadratic regret at least $0.04789855$. For all $4/5\le r\le1$, spending $c=31/25$ on a singleton forecast and $69/25$ on its selected report gives posterior regret at most $0.04695716$.
+\end{prop}
+\begin{proof}
+Write $V(e)=1/12-\eta(e)$ for the variance reduction and $C=W^2+3w^2=49/75$. By Appendix~\ref{app:post}, $V$ is nondecreasing. We certify $V(e)\le Le$ for $0\le e\le4$, with $L=0.01001922590$. For $0<e\le1$, the posterior mean is nondecreasing in $y$ because the likelihood ratio at a higher versus lower observation is nondecreasing in the ideal. Indeed the higher posterior tilts the lower one by this ratio, whose covariance with the ideal is nonnegative. Symmetry and the tail mean therefore give
+\[
+ 0\le V(e)\le (1/2-M_e(0))^2
+ =\tfrac14(\coth(e/2)-2/e)^2\le e^2/144 .
+\]
+Here $(1+x^2/3)\sinh x-x\cosh x$ is nonnegative for $x\ge0$ since its derivative is $x(x\cosh x-\sinh x)/3\ge0$.
+
+For larger costs use $V(e)/e\le V((j+1)/16)/(j/16)$ for $e\in[j/16,(j+1)/16]$, $j=16,\ldots,63$. To enclose these endpoint values let $U(y)=(1/2-M_e(y))^2$, $y_i=i/(2n)$ and $A=(1-\exp(-e))U(0)/e$. On $[0,1/2]$ the density $f_e$ increases and $U$ decreases. Reflection of the other half gives
+\[
+ A+\frac{1}{n}\sum_{i=1}^n f_e(y_{i-1})U(y_i)
+ \le V(e)\le
+ A+\frac{1}{n}\sum_{i=1}^n f_e(y_i)U(y_{i-1}).
+\]
+For each exponential $\exp(-x)$ in these formulas the order 37 and order 36 Maclaurin polynomials give lower and upper bounds by the remainder sign. The accompanying \texttt{verify\_exact.py} uses rational operations with outward rounding. With $n=48$ the maximum of the 48 upper ratios is at most $L$. Any fixed vector therefore has risk at least $C/12-(C/4)\sum_i Le_i\ge C(1/12-L)\ge0.04789855$. This extends to mixtures of fixed vectors independent of the case.
+
+For the selected report set $p=1/(1+3\exp(-c))$ and $b=rp+(1-r)(1-p)/3$. Its risk $C/12-[w^2+(W^2-w^2)b]V(69/25)$ decreases with $r$. Using the lower sum with $n=128$ gives upper risks $0.04695716$ at $r=4/5$ and $0.04573536$ at $r=1$.
+\end{proof}

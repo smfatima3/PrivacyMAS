@@ -1,0 +1,13 @@
+group,index,station,training_cut,n_valid_fit_pm25
+A,0,Aotizhongxin,122.0,8497
+A,1,Changping,112.0,8591
+A,2,Dongsi,126.0,8628
+A,3,Huairou,106.0,8445
+B,0,Guanyuan,121.0,8601
+B,1,Dingling,102.0,8570
+B,2,Nongzhanguan,124.0,8642
+B,3,Shunyi,119.0,8525
+C,0,Wanliu,128.0,8705
+C,1,Gucheng,122.0,8600
+C,2,Tiantan,122.0,8564
+C,3,Wanshouxigong,125.0,8631

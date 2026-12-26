@@ -1,0 +1,5 @@
+site,world_a,world_b,action_a,action_b,lower_bound_omitting_site,n_a,n_b
+1,1000,2000,first,second,0.5,109,150
+2,0100,0200,first,second,0.5,134,94
+3,0010,0020,first,second,0.5,136,151
+4,0001,0002,first,second,0.5,131,139

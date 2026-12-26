@@ -1,0 +1,10 @@
+\paragraph{Why a reported success rate requires a fixed definition.}
+A separate technical note (PrivacyMAS v2.0, Sections 3, 4 and 7) describes a three-round variant. It reports 6,882 successes among 7,000 trials at 200 agents. The fraction rounds to $98.3\%$. It gives two different baseline rates, $31\%$ and $0\%$. No matching implementation and trial ledger were available to verify either comparison. We use its schedules as hypotheses for the preceding experiment and exclude the reported rate from our results.
+
+Suppose agreement, diversity, task completion and efficiency are $C,D,T,E$ in $[0,1]$. The note's proposed weights sum to $1.13$. A normalized composite would be
+\begin{equation}
+ U_{\rm norm}=(0.32C+0.35D+0.35T+0.11E)/1.13 .
+\end{equation}
+A cutoff of $0.70$ on the raw sum is equivalent to $0.6195$ on this normalized scale. A normalized cutoff of $0.70$ instead requires a raw sum of $0.791$. A fair comparison fixes the weights, normalization, threshold, stopping rule and number of opportunities before measuring both policies. Even then, clearing a composite threshold does not imply correct task decisions.
+
+For unit sensitivity, the schedules also require distinct accounting. With $f_t=1-0.2t$ for $t=1,2,3$, the scales $f_t/\eps$ and $1/(\eps f_t)$ would respectively charge $\eps\sum_t 1/f_t=65\eps/12$ and $\eps\sum_t f_t=1.8\eps$ for three fresh accesses. Neither spends just $\eps$. Normalizing the per-round costs yields the two ratios used in the table.

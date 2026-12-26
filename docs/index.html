@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PrivacyMAS studies when a team benefits from spending privacy budget on early information. Explore the proofs, data and reproducible experiments.">
+<title>PrivacyMAS — Private feedback in multi-agent coordination</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="comparison.js"></script>
+</head>
+<body>
+<header class="wrap"><a href="#top" class="word"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 6L28 28M6 28L28 6" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="6" cy="6" r="4"/><circle cx="28" cy="28" r="4"/><circle cx="6" cy="28" r="4"/><circle cx="28" cy="6" r="4"/></g><circle cx="17" cy="17" r="5" fill="#e66836"/></svg>PrivacyMAS</a>
+<nav><a href="#experiment">Results</a><a href="#proofs">Theory</a><a href="https://github.com/smfatima3/PrivacyMAS">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="wrap hero"><div>
+<div class="kicker">Multi-agent systems &nbsp; / &nbsp; Research preprint</div>
+<h1>When is private feedback <em>worth its cost?</em></h1>
+<p class="lead">Each reply can help a team decide what to ask next. It also leaves less privacy budget for the answer. We study when that trade pays off.</p>
+<div class="buttons"><a class="primary" href="PrivacyMAS.pdf">Read the paper ↗</a><a class="secondary" href="https://github.com/smfatima3/PrivacyMAS/archive/refs/heads/main.zip">Download artifacts ↓</a></div></div>
+<figure class="tree">
+<svg viewBox="0 0 400 378" role="img" aria-labelledby="treeTitle">
+<title id="treeTitle">One branch of a private scheduling policy. Ask New York about both days, Chicago about day one, then ask Seattle or defer.</title>
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#b2c9be"/></pattern></defs>
+<rect width="400" height="378" fill="url(#grid)"/>
+<g fill="none" stroke="#44796c" stroke-width="1.8"><path d="M200 76v63M200 193v38H91v44M200 231h107v44"/></g>
+<g text-anchor="middle" font-family="Arial,sans-serif"><g fill="#103d38"><rect x="116" y="21" width="168" height="55" rx="5"/><rect x="116" y="139" width="168" height="55" rx="5"/><rect x="12" y="275" width="158" height="55" rx="5"/></g>
+<g fill="#fff" font-size="16" font-weight="bold"><text x="200" y="44">New York</text><text x="200" y="162">Chicago</text><text x="91" y="298">Seattle</text></g>
+<g fill="#c8e6da" font-size="13"><text x="200" y="62">Both days · spend 4</text><text x="200" y="180">Day one · spend 2</text><text x="91" y="316">Day one · spend 2</text></g>
+<g fill="#103d38" font-size="13"><rect x="119" y="99" width="162" height="21" fill="#e9f1ec"/><text x="200" y="114">Only day two blocked</text><rect x="62" y="241" width="58" height="21" fill="#e9f1ec"/><text x="91" y="256">Clear</text><rect x="277" y="241" width="60" height="21" fill="#e9f1ec"/><text x="307" y="256">Blocked</text></g>
+<rect x="247" y="275" width="120" height="55" rx="5" fill="#ffcead"/><text x="307" y="307" font-size="17" font-weight="bold" fill="#713118">Defer</text>
+<g fill="#103d38" font-size="13"><text x="91" y="353">8 units spent</text><text x="307" y="353">6 units spent</text></g></g></svg>
+<figcaption>One branch of the first-quarter policy. Each reply is randomized before the next decision.</figcaption></figure>
+</section>
+<section class="band" id="experiment"><div class="wrap">
+<div class="kicker">01 &nbsp; / &nbsp; Interactive results</div>
+<h2>One job, two days, four sites</h2>
+<p>Each site knows whether a day is blocked. The team must choose a day or defer. We used measured precipitation to model availability on 5,461 held-out pairs of dates from 1995 to 2024.</p>
+<div class="controls"><strong>Privacy budget</strong><div id="budgets" role="group" aria-label="Choose a tested privacy budget"></div></div>
+<div class="vis">
+<div id="bars" aria-label="Expected regret by policy"></div>
+<div class="effect" aria-live="polite"><b id="change">10.53%</b><strong id="summary">lower regret with sequential queries</strong><p id="interval"></p></div></div>
+<noscript>At budget 8, fixed regret is 0.12937 and sequential regret is 0.11575. See Table 3 in the paper for all six budgets.</noscript>
+<p class="caption">Lower regret is better. The fixed policy chooses questions and budget shares in advance. A pilot can change the next batch. Sequential queries can adapt after every reply. Higher budgets offer weaker privacy.</p>
+<a href="https://github.com/smfatima3/PrivacyMAS/tree/main/scheduling">Explore the schedules and transcripts ↗</a>
+</div></section>
+<section id="proofs" class="wrap section">
+<div class="kicker">02 &nbsp; / &nbsp; Theoretical results</div><h2>What can the first message buy?</h2>
+<article><span>01</span><h3>Precision</h3><p>For linear aggregation, optimal shares scale with the cube root of each conditional noise coefficient. In the all-pairs forecast model, every paid pilot increases regret for budgets up to 8.7666.</p></article>
+<article><span>02</span><h3>Selection</h3><p>With posterior decisions and silent agents, a single privately selected report beats every fixed allocation at budget 4 in a four-agent model.</p></article>
+<article><span>03</span><h3>Interaction</h3><p>In an independent-site population at budget 8, a sequential schedule achieves regret below 0.17117. Every fixed split in the specified query menu exceeds 0.17853, even with continuous shares.</p></article>
+<a href="https://github.com/smfatima3/PrivacyMAS/tree/main/referee">Inspect the independent calculations ↗</a>
+</section>
+<section class="wrap section more"><div class="kicker">03 &nbsp; / &nbsp; Evidence and limits</div><h2>Where feedback falls short</h2>
+<div class="cols"><div><h3>Air monitoring</h3><p>On 12,161 held-out cases from twelve Beijing stations, two fixed reports beat a paid forecast. The forecast increased mean squared error by 0.00376 at budget 8.</p><a href="https://github.com/smfatima3/PrivacyMAS/tree/main/field">Monitoring data ↗</a></div>
+<div><h3>Language models</h3><p>We ran 512 local classifications and separately replayed four published models on 9,344 held-out questions. At budget 12, routing beat fixed voting but trailed a fitted fixed decoder by 1.82 points.</p><a href="https://github.com/smfatima3/PrivacyMAS/tree/main/llm">Local inference ↗</a> &nbsp; <a href="https://github.com/smfatima3/PrivacyMAS/tree/main/panel">Replay ↗</a></div></div></section>
+</main>
+<footer><div class="wrap"><strong>PrivacyMAS</strong><p>This preprint revisits the <a href="https://openreview.net/forum?id=AfHTLlQvIk">SEA 2025 workshop paper</a>. The new experiments use public observations and modeled privacy boundaries. The original claims and their limitations are documented in the <a href="https://github.com/smfatima3/PrivacyMAS/blob/main/CORRECTIONS.md">evidence review</a>.</p></div></footer>
+</body></html>

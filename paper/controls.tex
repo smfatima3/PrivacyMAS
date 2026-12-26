@@ -1,0 +1,67 @@
+\section{Controls, privacy diagnostics and reproducibility}\label{app:controls}
+\begin{table}[ht]
+\caption{Decision controls with four agents at $B=16$, $W=0.8$, $r=1$. The first two posterior rows reuse linear allocations. The last two posterior rows optimize allocations for the posterior estimator. The final two controls change access or privacy.}
+\centering\tablefont
+\begin{tabular}{lrr}
+\toprule
+Protocol & Mean squared error & Binary accuracy (\%)\\
+\midrule
+No reports, constant $1/2$ & .05426 & 50.08\\
+One preselected report, others $1/2$ & .04196 & 62.28\\
+Fixed linear & .08211 & 78.00\\
+Adaptive linear & .05270 & 81.25\\
+Fixed, clip each report & .04328 & 78.16\\
+Adaptive, clip each report & .02546 & 83.71\\
+Fixed, posterior means & .02918 & 78.16\\
+Adaptive, posterior means & .01888 & 84.14\\
+Fixed, reoptimized posterior & .02918 & 78.16\\
+Adaptive, reoptimized posterior & .00978 & 89.40\\
+\midrule
+Trusted curator after priority & .00775 & 92.20\\
+Unperturbed pooled ideals & 0 & 100.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+A fixed linear estimator can be worse in squared error than staying silent. The action space is unrestricted, so large additive noise can dominate the variance of the bounded target. The no-report policy uses the prior mean. The single-report control spends the full budget on agent 1 and imputes all other ideals by $1/2$. The curator observes every ideal after the priority is known and perturbs $S$ at scale $1/B$, using sensitivity one. These timing and trust advantages matter.
+
+\paragraph{Empirical distinguishability.}
+We evaluate two equiprobable neighboring records, $(G,X)=(1,\mathbf0)$ and $(2,\mathbf1)$, with the same public context. For a singleton pilot output $h$ and reports $y$, the log likelihood ratio of the second record to the first is
+\begin{equation}
+ \ell=c(\ind\{h=2\}-\ind\{h=1\})+\sum_i \eps_i(h)(|y_i|-|y_i-1|).
+\end{equation}
+With no pilot the first term is zero. The optimal two-hypothesis decision uses the sign of $\ell$ with half credit for ties. In 100,000 simulated transcripts per cell, no absolute log ratio exceeded $B$ beyond $10^{-10}$. At $B=1.5$, success was $63.60\%$ for fixed and $61.92\%$ for the quarter policy. At $B=16$ it reached $99.84\%$ for optimized linear allocation. The large budgets used to locate the transition permit nearly perfect discrimination here. This is a diagnostic for one pair of records. It neither proves privacy nor measures training-set membership leakage.
+
+\paragraph{Communication.}
+With public precomputed fixed costs, one round sends $k$ scalar reports. With a paid singleton forecast, a forecaster sends a two-byte index to the coordinator, the coordinator unicasts $k$ eight-byte costs and the agents return $k$ eight-byte reports. Thus there are three sequential rounds, $2k+1$ point-to-point messages and $16k+2$ payload bytes for the team sizes studied. This count excludes headers, context distribution and a final broadcast common to both methods. The linear combination and share assignment take $O(k)$ arithmetic and storage using precomputed constants. The forecaster is a separate reporting role. No pairwise anomaly detector is included.
+
+\begin{table}[ht]
+\caption{Communication counts and local computation at $B=12$. Times are medians in microseconds per decision with the 10th and 90th percentiles of batch averages. The pilot spends $B/4$.}
+\centering\tablefont
+\begin{tabular}{rrrrr}
+\toprule
+Agents & Paid messages & Paid bytes & Fixed time & Paid time\\
+\midrule
+4 & 9 & 66 & $8.4\ [7.8,11.7]$ & $16.3\ [15.5,17.8]$\\
+20 & 41 & 322 & $8.9\ [8.0,10.7]$ & $18.3\ [17.2,20.8]$\\
+50 & 101 & 802 & $10.4\ [9.5,12.0]$ & $21.3\ [19.7,25.0]$\\
+100 & 201 & 1,602 & $12.2\ [11.0,15.0]$ & $23.3\ [21.3,32.1]$\\
+200 & 401 & 3,202 & $15.3\ [14.7,20.6]$ & $27.6\ [26.7,35.5]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We timed 41 batches of 250 calls after 100 warm-ups on a shared Windows CPU using NumPy. The local kernel samples noise, handles the pilot where applicable and computes a dot product. The timed code excludes model inference, serialization, network waits and offline optimization. Timing is machine-specific and can be affected by concurrent work. The payload calculation is analytical.
+
+\paragraph{Reproducibility.}
+The simulation uses NumPy's generator with \texttt{SeedSequence([206196,k,i])} for replicate $i=0,\ldots,39$. The full budget sweep is run separately on each mechanism. Sharing random numbers across policy evaluations is a variance-reduction device. Releasing multiple results about the same protected case would require accounting across those releases. The accompanying source includes seed means, calibration and channel diagnostics, numerical checks, posterior schedules, scoring prompts and public example identifiers. No private case data or model weights are included.
+
+\section{Interpreting the earlier workshop evidence}\label{app:audit}
+The original impossibility statement did not fix the set of attainable utility and communication pairs. If both thresholds are taken from one attainable Pareto point, the protocol attaining it satisfies them by definition. If they are taken from different points, infeasibility alone says little about the value of adaptation. Theorem~\ref{th:one} instead fixes the action, release family, information and comparator.
+
+The archived utility sweep has 1,600 episode rows. At each nominal budget and method there are two domains, two run IDs per domain and 50 episodes per run. Relative utility changes at nominal levels $0.5,1,1.5,2$ are $-25.58\%,-2.31\%,+19.62\%,+5.70\%$. At $1.5$, the mean logged adaptive settings are $0.208$ and $2.968$ across the two domains, while the fixed settings are both $1.5$. These fields are neither a pathwise accountant nor proof of the noise actually used. The pooled one-sided rank test uses 200 episodes per arm with shared run histories. For five independent observations per group the smallest exact two-sided Mann--Whitney probability without ties would be $2/\binom{10}{5}\simeq0.00794$.
+
+The archived membership example gives $107.51\%$ when averaging relative resistance gains across five intensities, $96.82\%$ when comparing mean resistance, and $47.55\%$ when comparing reductions in mean attack success. These estimands differ. The legacy scaling file ends at 100 agents. The printed 8-to-200 time ratio is $45.15/0.90\simeq50.17$ for a 25-fold population increase. The archive does not support a sublinear latency claim. The separate audit gives the code and table provenance. We exclude the earlier domain significance and success-rate claims from the evidence for the revised protocol.
+
+\paragraph{Source-code provenance.}
+In the public Trilemma snapshot \texttt{7e95b68}, the sweep rescales utility and the reported privacy proxy by method. At nominal $1.5$ the static multiplier is uniform on $[0.75,0.85]$ and the adaptive multiplier is $1.15$ times a uniform draw on $[0.85,0.92]$, with adaptive utility capped at $0.95$. Before clipping, identical raw utilities would already have a ratio of expected multipliers of $1.15(0.885)/0.8=1.2722$ to four decimals. Drawing the specified synthetic samples from the summaries reproduces all six archived domain test probabilities to numerical precision. The comparison script includes fallback success rates for missing data. The archived metrics lack a complete run-to-commit link. The code demonstrates why a clean rerun is essential, without establishing the exact history of every reported number.
+\input{addendum}

@@ -1,0 +1,65 @@
+\section{What can teams gain from interaction?}\label{sec:apps}
+The preceding experiment separates a private forecast from the evidence. We now let an early reply \emph{also} inform the final decision. In the following tasks, a $d$-ary randomized response (RR) at cost $u$ sends its true symbol with probability $\exp(u)/(\exp(u)+d-1)$ and each alternative with probability $1/(\exp(u)+d-1)$. We integrate channel randomness exactly. All fitted policies use separate public development data.
+
+\paragraph{Scheduling across sites.}
+Four agents each observe whether their site is blocked on either of two days, using precipitation of at least 1\,mm as the block indicator \cite{ghcn}. The coordinator chooses day one, day two or deferral. The cost counts blocked sites, plus $0.1$ for the second day, or $0.9$ for deferral. Regret subtracts the cost of the best action given the four true reports. One protected case comprises all eight bits. The first day's quarter is public. We fit on 6,379 pairs from 1960--94 and test on 5,461 from 1995--2024.
+
+Each site can answer one question about day one, day two or both. The fixed policy optimizes the sites, questions and shares in eighths of $B$. A second policy uses the first response to choose a fixed batch. A third can adapt after each reply and stop early. All minimize training-distribution regret over their policy classes by enumeration or backward induction (Appendix~\ref{app:schedule}). For example, in the first quarter at $B=8$ the interactive policy asks New York about both days. If only day two is blocked in that reply, it asks Chicago about day one. If Chicago also reports a block, it defers. Otherwise it asks Seattle about day one. This branch spends $4+2+2$ at most.
+
+\begin{table}[ht]
+\caption{Scheduling regret on future years. Lower is better. The last column gives the interactive change from fixed and a paired 95\% interval clustering by year. Pilot uses one reply to choose the remaining batch.}
+\label{tab:schedule}
+\centering\tablefont
+\begin{tabular}{rrrrrl}
+\toprule
+$B$ & One site & Fixed & Pilot & Interactive & Interactive minus fixed\\
+\midrule
+1 & .32681 & .32681 & .32681 & .32681 & $0$\\
+2 & .29281 & .29221 & .29221 & .29221 & $0$\\
+4 & .25739 & .22844 & .22625 & .22625 & $-.00220\ [-.00444,+.000045]$\\
+8 & .23991 & .12937 & .12012 & .11575 & $-.01362\ [-.01721,-.01003]$\\
+12 & .23961 & .06775 & .06123 & .05817 & $-.00958\ [-.01107,-.00809]$\\
+16 & .23961 & .03629 & .03398 & .03149 & $-.00479\ [-.00725,-.00234]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $B=8$, interaction reduces regret by $10.53\%$ (Holm $p<2\cdot10^{-7}$ over 12 comparisons), raising optimal-action frequency from $73.44\%$ to $76.48\%$. With a finer fixed grid of sixteenths, regret remains $0.12765$. Even a noiseless site chosen for each quarter in hindsight has empirical regret above $0.23094$ given only that site's two bits and the quarter. To see this, partition cases by those observables and minimize aggregate regret separately in each cell. Table~\ref{tab:schedule} thus shows genuine use of multiple sites. Inverting one site's bits erases the clear advantage at $B=8$, and at $B=4$ the clean result is already inconclusive.
+
+Does a fixed design lose only because of discretization? For a stylized version we can eliminate this explanation, including for randomized fixed schedules.
+\begin{theorem}[Interaction can strictly improve scheduling]\label{th:joint}
+For a fixed public context suppose the eight block bits are independent with probability $1/4$ of a block. At $B=8$, any fixed choice of sites, questions and real-valued costs in the one-query-per-site RR menu, with independent channel draws and any decoder using only the transcript and independent randomness, has expected regret above $0.17853$. A sequential choice in the same menu has regret below $0.17117$.
+\end{theorem}
+\noindent\emph{Proof idea.} Round each fixed cost \emph{up}, allowing the fixed competitor more information. Exchangeability reduces the relaxed search to 24,660 designs. Exact rational comparisons bound all their risks from below and certify a feasible sequential policy from above (Appendix~\ref{app:cont}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{empirical.pdf}
+\caption{Positive changes favor adaptation. Left, regret saved against the optimized fixed scheduling grid, scaled by 1,000. Right, the same paid selection policy against two fixed decoders. Bars are pointwise paired 95\% intervals over years (left) or questions (right). Positions mark the evaluated budgets.}
+\label{fig:empirical}
+\end{figure}
+\paragraph{Monitoring across sites.}
+In a second task, twelve Beijing stations form three teams \cite{air}. Each site reports an elevated-pollution bit. The next hour's highest-wind site receives weight $0.8$ in the target. A paid prediction uses the current wind leader. With $B=8$ on 12,161 held-out cases, the validation-selected fixed pairs attain MSE $0.02639$, below the empirical floor $0.03526$ for a single noiseless site with public priority. Paid forecasts increase MSE by $0.00376$ $[0.00304,0.00447]$. All 42 team, budget and weight combinations decline a paid forecast when given the choice on validation data (Appendix~\ref{app:field}).
+
+\section{Does private routing help language models?}\label{sec:larger}
+We distinguish fresh inference from a larger replay. In the former, Qwen2.5-1.5B and SmolLM2-1.7B \cite{larger} each scored 128 new cases per task on Financial PhraseBank and PubMedQA \cite{fpb,pqa}. Before randomization, Qwen scores $71.09\%$ on finance versus $91.41\%$ for a supervised text classifier. SmolLM2 scores $53.13\%$ on PubMedQA versus $51.56\%$ for majority. At $B=4$ even a label-aware private selector trails the better single reader on both samples (Appendix~\ref{app:fresh}). The earlier 0.5B experiment with fragments (Appendix~\ref{sec:text}) found no reliable positive routing contrast.
+
+For scale, we matched published answers from Qwen3.5-27B, Gemma-3-27B, Llama-3.3-70B and GPT-OSS-120B on all 11,759 English MMLU-ProX items \cite{prox,pred}. We reserved 2,415 for calibration. All readers saw the same task. A trusted selector nominates a reader supporting the most common valid answer, using calibration accuracy to break ties. It reports a randomized reader index at cost $B/4$ and the reader named by that noisy index sends an RR label at $3B/4$. Inputs to this mechanism are the four raw answers. The protected transcript contains the noisy index and label. A curator with the same internal access can instead release the consensus label once, hiding the index.
+
+\begin{table}[ht]
+\caption{Expected accuracy (\%) on 9,344 held-out questions. Vote selects a fixed subset on calibration data. Bayes fits a fixed allocation and decoder. Ceiling grants the paid selector the true label. The last column gives paired 95\% intervals in percentage points.}
+\label{tab:panel}
+\centering\tablefont
+\begin{tabular}{rrrrrrl}
+\toprule
+$B$ & Vote & Bayes & Paid & Ceiling & Curator & Paid minus Bayes\\
+\midrule
+1.5 & 23.76 & 24.79 & 16.92 & 17.06 & 24.79 & $-7.86\ [-8.03,-7.70]$\\
+4 & 59.71 & 60.85 & 42.58 & 44.22 & 63.26 & $-18.27\ [-18.76,-17.77]$\\
+8 & 69.87 & 71.04 & 65.94 & 71.10 & 74.14 & $-5.10\ [-5.66,-4.53]$\\
+12 & 70.09 & 73.01 & 71.20 & 78.31 & 74.37 & $-1.82\ [-2.28,-1.35]$\\
+16 & 70.10 & 72.85 & 73.13 & 81.15 & 74.38 & $+0.28\ [-0.25,+0.80]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:empirical} shows why the comparator matters. At $B=4$ no selector beats fixed voting on this sample with $c=B/4$ and the randomized label as prediction (Proposition~\ref{prop:choice}). At $B=12$ paid routing beats voting by $1.10$ pp but loses to a fixed decoder that models each reader's errors. At $B=16$ the difference from that decoder is unresolved. Removing GPT-OSS, whose archived responses have frequent extraction failures, gives the same qualitative conclusion. This replay tests communication among classifiers with shared inputs. It provides no evidence of distributed knowledge or the relative merits of the underlying checkpoints (Appendix~\ref{app:large}).

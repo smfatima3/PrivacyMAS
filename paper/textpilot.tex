@@ -1,0 +1,27 @@
+\section{Partitioned evidence and the selector ceiling}\label{sec:text}
+Can agents' predictions identify useful fragments? We ran Qwen2.5-0.5B-Instruct \cite{qwen} on PubMedQA \cite{pqa} and Financial PhraseBank \cite{fpb}. These are three-class research-question and sentiment tasks. Four isolated readers share model parameters. Each receives one contiguous quarter of the available evidence. The research question is common and public. For each task, the first 16 cases of a seeded random sample select the best fixed voting subset. The next 48 cases evaluate it. We keep each case intact across methods. Appendix~\ref{app:language} specifies the prompts and sampling.
+
+\paragraph{Messages.}
+For $d$ categories, randomized response at cost $u$ returns its input with probability $\exp(u)/(\exp(u)+d-1)$ and each alternative with probability $1/(\exp(u)+d-1)$. Fixed policies split $B$ equally among a subset of readers and vote on their randomized labels, breaking ties uniformly. We search all 15 nonempty subsets on the calibration split. A trusted selector with access to all four probability vectors privately names one reader at cost $B/4$. That reader reports its preferred label at cost $3B/4$. We test minimum entropy, maximum entropy and maximum $\ell_1$ distance to the team mean. For each case we enumerate the randomized outputs exactly. Internal predictions are visible to the selector, so this tests a different trust model from decentralized selection. Only the index and randomized label are protected releases. Proposition~\ref{prop:dp} applies to the replacement of the case evidence. The linear regret threshold does not apply to these categorical decisions.
+
+\begin{table}[ht]
+\caption{Expected label accuracy (\%) on 48 held-out cases per task. Fixed uses a subset selected on 16 calibration cases. All uses four votes. The next three columns use a paid selector. Prior predicts the most common calibration label without any private evidence.}
+\label{tab:text}
+\centering\tablefont
+\begin{tabular}{lrrrrrrr}
+\toprule
+Dataset & $B$ & Fixed & All & Min entropy & Max entropy & Outlier & Prior\\
+\midrule
+PubMedQA & 1.5 & 50.12 & 39.27 & 45.00 & 45.17 & 45.17 & 60.42\\
+ & 4 & 62.93 & 49.07 & 57.68 & 58.76 & 58.76 & 60.42\\
+ & 8 & 64.55 & 58.11 & 60.81 & 63.36 & 63.36 & 60.42\\
+PhraseBank & 1.5 & 37.81 & 34.46 & 35.88 & 35.70 & 36.14 & 68.75\\
+ & 4 & 41.22 & 36.17 & 39.50 & 38.42 & 41.12 & 68.75\\
+ & 8 & 41.66 & 37.79 & 41.88 & 39.34 & 45.70 & 68.75\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.}
+At $B=1.5$ on PubMedQA, minimum-entropy routing loses $5.12$ pp against fixed (paired 95\% interval $[-7.98,-2.26]$, Holm $p=0.0264$). At $B=8$ on PhraseBank, the apparent outlier gain of $4.04$ pp has a wide interval $[-9.56,17.64]$. No positive contrast survives Holm correction across the 42 selector, budget and dataset comparisons. The finance result is especially limited. Even the unperturbed full-context model scores only $22.92\%$ against a $68.75\%$ majority baseline. The pilot exposes a weak label readout and cannot establish the value of routing with a strong task model.
+\input{ceil}
